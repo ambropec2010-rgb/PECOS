@@ -1,0 +1,46 @@
+node_modules/
+.DS_Store
+
+# Everything ULTRON learns about you stays on your machine
+memory/*
+!memory/profile.example.md
+
+# Generated at runtime
+.tts/
+sites/
+workspace/
+
+# Built on first run
+control/control
+control/control.exe
+overlay/hotkey.exe
+tray/tray.exe
+tray/ultron.ico
+tts/speak
+tts/venv/
+tts/venv-piper/
+tts/piper/
+tts/whisper/
+__pycache__/
+.freebuff/
+*.zip
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+
+# Keys
+*.p8
+.env
+.outbox/
+
+# Video da caricare su YouTube (restano solo sul tuo computer)
+shorts/*
+!shorts/.gitkeep
+!shorts/LEGGIMI.txt
+
+# File sciolti nella cartella principale e registro del server
+/*.mp4
+server-*.log

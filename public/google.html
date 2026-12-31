@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULTRON · Collega Google</title>
+<style>
+  :root { --bg:#f2f1fb; --card:#fff; --ink:#15142b; --muted:#6b6a86; --line:#e4e2f3; --dark:#1c1b33; --ok:#1f9d63; --warn:#d9861f; --bad:#cf3d3d; --blue:#6a5cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI', system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; background:#fff; border-bottom:1px solid var(--line); }
+  header .brand { font-weight:800; font-size:18px; }
+  header .brand span { color:var(--muted); font-weight:500; font-size:13px; margin-left:8px; }
+  header .spacer { flex:1; }
+  .btn { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:9px; padding:9px 14px; font-size:13px; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:hover { background:#f5f4fd; }
+  .btn.dark { background:var(--dark); color:#fff; border-color:var(--dark); }
+  .btn.dark:hover { background:#2a2950; }
+  .btn.bad { background:#fff; color:var(--bad); border-color:#f0c4c4; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  main { max-width:760px; margin:0 auto; padding:22px 18px 60px; }
+  .hero { background:var(--dark); color:#fff; border-radius:20px; padding:22px 24px; margin-bottom:18px; }
+  .hero h1 { margin:0 0 4px; font-size:23px; }
+  .hero p { color:#c9c6ef; margin:6px 0 0; font-size:13px; line-height:1.45; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:18px; }
+  .card h2 { margin:0 0 10px; font-size:17px; }
+  .pill { display:inline-block; font-size:12px; padding:3px 10px; border-radius:20px; background:#eef; color:#4a46a8; }
+  .pill.ok { background:#e5f6ee; color:var(--ok); }
+  .pill.wait { background:#fff1db; color:var(--warn); }
+  .pill.bad { background:#fdeaea; color:var(--bad); }
+  label { display:block; font-size:12.5px; font-weight:600; margin:12px 0 5px; }
+  input { width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 11px; font:inherit; font-size:13.5px; }
+  input:focus { outline:2px solid #6a5cff44; border-color:var(--blue); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+  .muted { color:var(--muted); font-size:12.5px; line-height:1.45; }
+  code { background:#f1f0fb; padding:1px 5px; border-radius:5px; font-size:12px; word-break:break-all; }
+  ol.steps { margin:0; padding-left:20px; font-size:13.5px; line-height:1.55; }
+  ol.steps li { margin-bottom:8px; }
+  ol.steps b { font-weight:600; }
+  #msg { margin-top:12px; font-size:13px; white-space:pre-wrap; }
+  #msg.ok { color:var(--ok); } #msg.bad { color:var(--bad); }
+  #account { font-size:14px; font-weight:600; margin:4px 0 0; }
+  a { color:var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ULTRON <span>· Collega Google</span></div>
+  <div class="spacer"></div>
+  <a class="btn" href="/company.html">Azienda</a>
+  <a class="btn" href="/">Torna a ULTRON</a>
+</header>
+<main>
+  <section class="hero">
+    <h1>Gmail e Calendario sul tuo PC</h1>
+    <p>ULTRON usa l'accesso ufficiale di Google (OAuth) per Gmail, Calendario e YouTube. Nessuna password viene salvata: il permesso resta in <code>memory/google.json</code> su questo PC e puoi toglierlo quando vuoi. Leggere è libero; inviare email, creare eventi, caricare o modificare video chiede sempre il tuo OK.</p>
+  </section>
+
+  <section class="card">
+    <h2>Stato</h2>
+    <span class="pill wait" id="statusPill">Controllo...</span>
+    <p id="account" style="display:none"></p>
+    <div class="row">
+      <button class="btn dark" id="connectBtn" style="display:none">Collega Google</button>
+      <button class="btn bad" id="disconnectBtn" style="display:none">Scollega Google</button>
+      <span class="muted" id="connectHint" style="display:none">Si apre la pagina di Google: scegli il tuo account e premi "Consenti".</span>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <section class="card" id="configCard">
+    <h2>Passo 1 · Chiavi dell'app Google</h2>
+    <ol class="steps">
+      <li>Apri <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> con il tuo account Google. Crea un progetto nuovo (gratis, nome libero).</li>
+      <li><b>API e servizi → Libreria</b>: cerca <b>Gmail API</b> e premi <b>Abilita</b>. Poi <b>Google Calendar API</b> e <b>YouTube Data API v3</b>, e premi <b>Abilita</b> per ognuna.</li>
+      <li><b>Google Auth Platform → Audience</b> (o <b>Schermata di consenso OAuth</b>): tipo <b>Esterno</b>, aggiungi la tua email tra gli <b>utenti di test</b>, salva.</li>
+      <li><b>Google Auth Platform → Client</b> (o <b>Credenziali → Crea credenziali → ID client OAuth</b>): tipo <b>App desktop</b>, nome libero, <b>Crea</b>. Copia <b>Client ID</b> e <b>Client secret</b>.</li>
+      <li>Incollali qui sotto e premi <b>Salva e collega</b>.</li>
+    </ol>
+    <label for="clientId">Client ID</label>
+    <input id="clientId" type="text" autocomplete="off" spellcheck="false" placeholder="123456-xxxx.apps.googleusercontent.com">
+    <label for="clientSecret">Client secret</label>
+    <input id="clientSecret" type="password" autocomplete="off" spellcheck="false" placeholder="GOCSPX-...">
+    <div class="row">
+      <button class="btn dark" id="saveBtn">Salva e collega</button>
+      <button class="btn" id="saveOnlyBtn" style="display:none">Salva</button>
+    </div>
+    <p class="muted" style="margin-top:12px">Indirizzo di ritorno usato (per tipo "App desktop" non serve registrarlo): <code id="redirect">http://127.0.0.1:7777/api/google/callback</code></p>
+    <p class="muted">Se Google dice che l'app non è verificata: premi <b>Avanzate</b> e poi <b>Vai a ULTRON (non sicuro)</b>. È la tua app, creata da te. Se ogni settimana ti chiede di rifare l'accesso, in <b>Audience</b> premi <b>Pubblica app</b>.</p>
+    <p class="muted">YouTube: se avevi già collegato Google prima di questa versione, premi <b>Ricollega per YouTube</b> e dai di nuovo il consenso. I video caricati da ULTRON partono sempre in <b>privato</b>; per renderli pubblici serve il tuo OK. I video caricati da un'app non verificata da Google restano privati finché non li pubblichi tu da YouTube Studio o Google non verifica l'app.</p>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let STATE = null;
+
+function msg(text, cls) {
+  const el = $('#msg'); el.textContent = text || ''; el.className = cls || '';
+}
+
+function render() {
+  const s = STATE; if (!s) return;
+  const pill = $('#statusPill');
+  const needYt = s.connected && !s.youtube;
+  const needMail = s.connected && !s.gmailWrite;
+  if (s.connected) { pill.textContent = needMail ? 'Collegato · manca eliminazione email' : needYt ? 'Collegato · manca YouTube' : 'Collegato'; pill.className = needMail || needYt ? 'pill wait' : 'pill ok'; }
+  else if (s.configured) { pill.textContent = 'Configurato, da collegare'; pill.className = 'pill wait'; }
+  else { pill.textContent = 'Non configurato'; pill.className = 'pill bad'; }
+  $('#account').style.display = s.connected ? 'block' : 'none';
+  $('#account').textContent = s.connected ? 'Account: ' + (s.email || 'Google (email non letta)') : '';
+  $('#connectBtn').textContent = needMail ? 'Ricollega per Gmail' : needYt ? 'Ricollega per YouTube' : 'Collega Google';
+  $('#connectBtn').style.display = (s.configured && !s.connected) || needYt || needMail ? 'inline-block' : 'none';
+  $('#connectHint').style.display = (s.configured && !s.connected) || needYt || needMail ? 'inline' : 'none';
+  $('#disconnectBtn').style.display = s.connected ? 'inline-block' : 'none';
+  $('#configCard').style.display = s.configured && s.connected ? 'none' : 'block';
+  $('#saveBtn').textContent = s.configured ? 'Salva e collega' : 'Salva e collega';
+  $('#saveOnlyBtn').style.display = s.configured ? 'inline-block' : 'none';
+  if (s.redirectUri) $('#redirect').textContent = s.redirectUri;
+}
+
+async function api(body) {
+  const r = await fetch('/api/google', body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  const text = await r.text();
+  try { return JSON.parse(text); }
+  catch {
+    throw new Error(r.status === 404
+      ? 'Il server in esecuzione e vecchio e non conosce Google. Chiudi ULTRON (la finestra del server) e riaprilo con start.bat.'
+      : `Risposta non valida dal server (HTTP ${r.status})`);
+  }
+}
+
+async function load() {
+  try { STATE = await api(); render(); }
+  catch (e) { msg('Server non raggiungibile: ' + e.message, 'bad'); }
+}
+
+async function connect() {
+  const b = $('#connectBtn'); b.disabled = true;
+  try {
+    const j = await api({ op: 'connect' });
+    STATE = { ...(STATE || {}), ...j }; render();
+    if (!j.ok) { msg(j.error || 'Collegamento non partito', 'bad'); return; }
+    msg('Si è aperta la pagina di Google. Scegli l\'account e premi Consenti.\nSe non si apre: ' , 'ok');
+    if (j.url) {
+      const a = document.createElement('a'); a.href = j.url; a.textContent = 'apri la pagina di Google'; a.target = '_blank'; a.rel = 'noopener';
+      $('#msg').appendChild(a);
+    }
+  } catch (e) { msg('Errore: ' + e.message, 'bad'); }
+  finally { b.disabled = false; }
+}
+
+async function save(andConnect) {
+  const clientId = $('#clientId').value.trim(), clientSecret = $('#clientSecret').value.trim();
+  if (!clientId || !clientSecret) { msg('Incolla sia Client ID sia Client secret.', 'bad'); return; }
+  const btns = [$('#saveBtn'), $('#saveOnlyBtn')]; btns.forEach(x => x.disabled = true);
+  try {
+    const r = await api({ op: 'config', clientId, clientSecret });
+    if (!r.ok) { msg(r.error || 'Chiavi non valide', 'bad'); return; }
+    $('#clientSecret').value = '';
+    STATE = await api(); render();
+    if (andConnect) await connect(); else msg('Chiavi salvate su questo PC.', 'ok');
+  } catch (e) { msg('Errore: ' + e.message, 'bad'); }
+  finally { btns.forEach(x => x.disabled = false); }
+}
+
+$('#saveBtn').onclick = () => save(true);
+$('#saveOnlyBtn').onclick = () => save(false);
+$('#connectBtn').onclick = connect;
+$('#disconnectBtn').onclick = async () => {
+  if (!confirm('Scollegare Google? ULTRON non leggerà più Gmail e Calendar finché non rifai il collegamento.')) return;
+  const b = $('#disconnectBtn'); b.disabled = true;
+  try { await api({ op: 'disconnect' }); STATE = await api(); render(); msg('Google scollegato. Le chiavi dell app restano salvate.', 'ok'); }
+  catch (e) { msg('Errore: ' + e.message, 'bad'); }
+  finally { b.disabled = false; }
+};
+
+load();
+setInterval(() => { if (!document.hidden) load(); }, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "ultron",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ULTRON: a local voice AI that controls your Mac or Windows PC, powered by Ollama",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check studio.js && node --check lib/cinema-director.js && node --check lib/comfyui.js && node --check lib/pro-suite.js && node --check server/ollama.js && node --check server/http-utils.js && node --check server/stream-parser.js && node --check server/scheduler.js && node --check server/routes-ext.js && node --check server/routes-jarvis.js && node --check server/routes-pro.js && node --check public/orb.js && node --check public/room.js && node --check public/app.js && node --check public/dock.js && node --check public/stt-local.js && node --check public/rich-chat.js && node --check public/powerhub.js && node --check public/jarvis.js && node --check public/memory-graph.js && node --check public/plan-copilot.js && node --check public/ux-pro.js && node --check public/mini-orb.js && node --check mcp/index.js && node --check plugins/example.js",
+    "test": "node lib/test.mjs && node lib/features-test.mjs && node lib/mega-test.mjs && node lib/jarvis-test.mjs && node skills/test.mjs && node company/test.mjs && node cloud/test.mjs && node google/test.mjs && node mcp/test.mjs"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "imapflow": "^2.15.2",
+    "mailparser": "^3.15.15",
+    "nodemailer": "^11.4.1",
+    "three": "^0.186.1",
+    "ws": "^8.22.0"
+  }
+}

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULTRON · Azienda di agenti</title>
+<style>
+  :root { --bg:#f2f1fb; --card:#fff; --ink:#15142b; --muted:#6b6a86; --line:#e4e2f3; --dark:#1c1b33; --ok:#1f9d63; --warn:#d9861f; --bad:#cf3d3d; --blue:#6a5cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: 'Segoe UI', system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header .brand { font-weight:800; font-size:18px; letter-spacing:.2px; }
+  header .brand span { color:var(--muted); font-weight:500; font-size:13px; margin-left:8px; }
+  header .spacer { flex:1; }
+  .btn { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:9px; padding:8px 13px; font-size:13px; cursor:pointer; }
+  .btn:hover { background:#f5f4fd; }
+  .btn.dark { background:var(--dark); color:#fff; border-color:var(--dark); }
+  .btn.dark:hover { background:#2a2950; }
+  .btn.ok { background:var(--ok); color:#fff; border-color:var(--ok); }
+  .btn.bad { background:#fff; color:var(--bad); border-color:#f0c4c4; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  main { max-width:1180px; margin:0 auto; padding:20px 18px 60px; }
+  .hero { background:var(--dark); color:#fff; border-radius:20px; padding:22px 24px; margin-bottom:18px; }
+  .hero h1 { margin:0 0 2px; font-size:24px; }
+  .hero h1 small { font-weight:500; color:#b9b6ea; font-size:14px; margin-left:8px; }
+  .hero p { color:#c9c6ef; margin:6px 0 14px; font-size:13px; }
+  .tools { display:flex; flex-wrap:wrap; gap:10px; }
+  .tool { background:#2b2950; border:1px solid #3d3a6b; color:#fff; border-radius:12px; padding:10px 14px; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .tool:hover { background:#373469; }
+  .tool b { font-weight:600; }
+  .grid { display:grid; grid-template-columns: 1.5fr 1fr; gap:18px; align-items:start; }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:18px; }
+  .card h2 { margin:0 0 4px; font-size:17px; }
+  .card .sub { color:var(--muted); font-size:12.5px; margin:0 0 12px; }
+  .morning ol { padding-left:20px; margin:0; }
+  .morning > ol > li { margin-bottom:14px; font-weight:600; }
+  .morning .body { font-weight:400; margin-top:6px; color:#33324f; font-size:13.5px; line-height:1.45; }
+  .need { display:flex; align-items:center; gap:10px; background:#fff8ec; border:1px solid #f1dcbc; border-radius:12px; padding:10px 12px; margin-top:8px; }
+  .need .txt { flex:1; font-weight:600; font-size:13px; }
+  .need .txt small { display:block; font-weight:400; color:var(--muted); margin-top:2px; white-space:pre-wrap; }
+  .done-list { list-style:none; padding:0; margin:0; }
+  .done-list li { display:flex; gap:8px; padding:5px 0; font-size:13px; border-bottom:1px dashed #eee; }
+  .done-list li:last-child { border-bottom:0; }
+  .pill { font-size:11px; padding:2px 8px; border-radius:20px; background:#eef; color:#4a46a8; white-space:nowrap; }
+  .pill.ok { background:#e5f6ee; color:var(--ok); } .pill.wait { background:#fff1db; color:var(--warn); } .pill.bad { background:#fdeaea; color:var(--bad); }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .tab { border:1px solid var(--line); background:#fff; border-radius:12px; padding:10px 14px; font-size:13px; cursor:pointer; font-weight:600; }
+  .tab.active { border-color:var(--blue); box-shadow:0 0 0 2px #6a5cff33; }
+  .tab .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; }
+  .agents { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  @media (max-width:820px) { .agents { grid-template-columns:repeat(2,1fr); } }
+  .agent { background:#fff; border:1px solid var(--line); border-top:4px solid var(--blue); border-radius:13px; padding:13px 11px; cursor:pointer; text-align:center; transition:transform .08s; }
+  .agent:hover { transform:translateY(-2px); box-shadow:0 6px 16px #1c1b3312; }
+  .agent .ico { width:40px; height:40px; border-radius:50%; margin:0 auto 7px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:#fff; }
+  .agent .nm { font-size:12.5px; font-weight:600; line-height:1.25; }
+  .agent .st { font-size:10.5px; color:var(--muted); margin-top:5px; }
+  .agent .st i { display:inline-block; width:7px; height:7px; border-radius:50%; background:#c9c7dd; margin-right:4px; vertical-align:middle; }
+  .agent .st.run i { background:var(--warn); } .agent .st.done i { background:var(--ok); } .agent .st.wait i { background:var(--blue); }
+  .cols { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  @media (max-width:700px) { .cols { grid-template-columns:1fr; } }
+  .hand { border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#faf9ff; font-size:12.5px; }
+  .hand b { display:block; margin-bottom:2px; }
+  .hand small { color:var(--muted); }
+  .hand ul { margin:6px 0 0; padding-left:16px; color:#4a46a8; }
+  ul.blockers { margin:8px 0 0; padding-left:20px; font-size:13px; color:#4d4b68; }
+  ul.blockers li { margin-bottom:4px; }
+  .svc { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .svc span { font-size:11.5px; padding:4px 9px; border-radius:16px; border:1px solid var(--line); background:#faf9ff; }
+  .svc span.on { background:#e5f6ee; border-color:#bfe7d2; color:var(--ok); }
+  .svc span.off { color:var(--muted); }
+  /* modal */
+  .backdrop { position:fixed; inset:0; background:#12112a99; display:none; align-items:center; justify-content:center; z-index:20; padding:16px; }
+  .backdrop.open { display:flex; }
+  .modal { background:#fff; border-radius:18px; max-width:560px; width:100%; max-height:86vh; overflow:auto; padding:20px; }
+  .modal h3 { margin:0 0 4px; font-size:18px; }
+  .modal .role { color:var(--muted); font-size:13px; margin:0 0 10px; }
+  .modal textarea { width:100%; min-height:88px; border:1px solid var(--line); border-radius:11px; padding:10px; font:inherit; font-size:13.5px; resize:vertical; }
+  .modal .out { background:#f7f6fe; border:1px solid var(--line); border-radius:11px; padding:11px; font-size:13px; white-space:pre-wrap; margin-top:10px; max-height:220px; overflow:auto; }
+  .modal .meta { font-size:12px; color:var(--muted); margin:8px 0; }
+  .modal .meta code { background:#f1f0fb; padding:1px 5px; border-radius:5px; }
+  .row { display:flex; gap:8px; align-items:center; margin-top:10px; }
+  /* Cruscotto aziendale: numeri grandi, barre e torta */
+  .dash-kpi { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
+  @media (max-width:900px) { .dash-kpi { grid-template-columns:repeat(2,1fr); } }
+  .dk { border:1px solid var(--line); border-radius:13px; padding:11px 12px; background:#faf9ff; }
+  .dk b { display:block; font-size:26px; line-height:1.05; color:var(--ink); }
+  .dk span { display:block; margin-top:3px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .dash-row { display:flex; align-items:center; gap:8px; font-size:12.5px; padding:3px 0; color:var(--ink); }
+  .dash-row .dn { width:140px; flex:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dash-row .dn i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  .dash-row .db { flex:1; height:10px; background:#efedf9; border-radius:999px; overflow:hidden; }
+  .dash-row .db i { display:block; height:100%; border-radius:999px; }
+  .dash-row b { width:26px; text-align:right; font-size:12px; }
+  .dash-pie-wrap { display:flex; align-items:center; gap:18px; margin-top:14px; flex-wrap:wrap; }
+  .dash-pie { width:118px; height:118px; border-radius:50%; position:relative; flex:none; }
+  .dash-pie span { position:absolute; inset:24px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .dash-pie b { font-size:20px; line-height:1; }
+  .dash-pie small { font-size:10px; color:var(--muted); }
+  .dash-legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:#45436a; }
+  .dash-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  .dash-empty { font-size:12.5px; color:var(--muted); }
+  .dash-backup { margin-top:12px; font-size:12px; color:var(--muted); }
+  .dash-backup.warn { color:var(--warn); font-weight:600; }
+  /* Modalità presentazione: solo il cruscotto, a tutto schermo */
+  body.presenting header, body.presenting .hero, body.presenting .grid, body.presenting .tabs, body.presenting #dash ~ * { display:none !important; }
+  body.presenting main { max-width:1600px; padding-top:28px; }
+  body.presenting #dash { border:0; box-shadow:none; background:transparent; padding:0; }
+  body.presenting #dash h2 { font-size:28px; }
+  body.presenting .dk b { font-size:56px; }
+  body.presenting .dk span { font-size:14px; }
+  body.presenting .dash-row { font-size:17px; padding:9px 0; }
+  body.presenting .dash-row .db { height:18px; }
+  body.presenting .dash-pie { width:210px; height:210px; }
+  body.presenting .dash-pie span { inset:44px; }
+  body.presenting .dash-pie b { font-size:36px; }
+  #presentBtn.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  /* Mappa dei reparti, tema scuro del cruscotto */
+  .dash-map { margin-top:14px; }
+  .dash-map-head { font-size:13px; font-weight:600; margin-bottom:6px; }
+  .dash-map svg { width:100%; height:auto; display:block; }
+  body.presenting .dash-map svg { max-height:52vh; }
+  body.dashdark { --bg:#12142a; --card:#1a1d38; --ink:#eef0ff; --muted:#a6a8c9; --line:#2c3058; }
+  body.dashdark header { background:#1a1d38; }
+  body.dashdark .btn { background:#1a1d38; color:#eef0ff; border-color:#2c3058; }
+  body.dashdark .btn:hover { background:#24284a; }
+  body.dashdark .btn.dark { background:#6a5cff; border-color:#6a5cff; }
+  body.dashdark .dk, body.dashdark .hand, body.dashdark .agent { background:#202445; border-color:#2c3058; }
+  body.dashdark .tab { background:#1a1d38; color:#eef0ff; border-color:#2c3058; }
+  body.dashdark .dash-row .db { background:#2c3058; }
+  body.dashdark .dash-pie span { background:#1a1d38; }
+  body.dashdark .dash-legend, body.dashdark .morning .body, body.dashdark .done-list { color:#d6d8f5; }
+  body.dashdark .done-list li { border-color:#2c3058; }
+  body.dashdark .need { background:#2a2440; border-color:#4a3d6b; }
+  body.dashdark .modal { background:#1a1d38; }
+  body.dashdark .modal .out { background:#12142a; border-color:#2c3058; }
+  body.dashdark ul.blockers { color:#c9cbe8; }
+  body.dashdark .svc span { background:#202445; border-color:#2c3058; }
+  body.dashdark .svc span.on { background:#173a2b; border-color:#1f9d63; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--dark); color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:30; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ULTRON <span>· Azienda di agenti</span></div>
+  <div class="spacer"></div>
+  <button class="btn" id="digestBtn" title="Crea e invia il riepilogo degli ultimi 7 giorni">Riepilogo settimanale</button>
+  <button class="btn" id="dashThemeBtn" title="Cambia il tema della pagina Azienda">Tema scuro</button>
+  <button class="btn" id="dashPngBtn" title="Scarica il cruscotto come immagine PNG">Esporta PNG</button>
+  <button class="btn" id="presentBtn" title="Mostra solo il cruscotto a tutto schermo">Presentazione</button>
+  <a class="btn" href="/google.html">Collega Google</a>
+  <button class="btn" onclick="window.open('/overlay.html','ultron-overlay','width=980,height=640')">Pannello skill (Ctrl+Alt+Spazio)</button>
+  <button class="btn" id="refresh">Aggiorna</button>
+</header>
+<main>
+  <section class="hero">
+    <h1>Il Cervello <small>CEO AI</small></h1>
+    <p id="heroSub">40 agenti AI in 4 reparti. Preparano il lavoro da soli; cio che esce o costa denaro aspetta il tuo OK.</p>
+    <div class="tools">
+      <button class="tool" data-brain="goals"><b>Obiettivi</b></button>
+      <button class="tool" data-brain="strategy"><b>Strategia</b></button>
+      <button class="tool" data-brain="priorities"><b>Priorita di oggi</b></button>
+      <button class="tool" id="morningBtn"><b>Pagina del mattino</b></button>
+      <button class="tool" id="kpiBtn"><b>KPI</b></button>
+    </div>
+  </section>
+
+  <section class="card" id="dash">
+    <h2>Cruscotto aziendale</h2>
+    <p class="sub">Tutti i reparti insieme: compiti degli ultimi 7 giorni, completati, in attesa, programmati e chi è al lavoro ora.</p>
+    <div class="dash-kpi" id="dashKpi"></div>
+    <div id="dashBars"></div>
+    <div class="dash-pie-wrap" id="dashPie"></div>
+    <div class="dash-map" id="dashMap"></div>
+    <div class="dash-backup" id="dashBackup"></div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card morning">
+        <h2>La pagina del mattino</h2>
+        <p class="sub" id="morningDate">Pronta ogni giorno alle 08:00, oppure con il pulsante.</p>
+        <ol>
+          <li>1. Cosa e successo ieri
+            <div class="body" id="mYesterday">—</div>
+          </li>
+          <li>2. Cosa hanno fatto gli agenti
+            <div class="body"><ul class="done-list" id="mAgents"><li>Nessun compito ancora.</li></ul></div>
+          </li>
+          <li>3. Cosa serve da te
+            <div class="body" id="mNeeds">—</div>
+          </li>
+        </ol>
+      </section>
+
+      <div class="tabs" id="tabs"></div>
+      <section class="card">
+        <h2 id="depTitle">Reparto</h2>
+        <p class="sub" id="depSub">Scegli un reparto.</p>
+        <div class="agents" id="agents"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>Passaggio alle persone</h2>
+        <p class="sub">Chi resta nel giro, oltre agli agenti.</p>
+        <div class="cols" id="handoff"></div>
+      </section>
+      <section class="card">
+        <h2>Cosa ferma il giro</h2>
+        <p class="sub">Blocchi da togliere per far girare l azienda.</p>
+        <ul class="blockers" id="blockers"></ul>
+        <div class="svc" id="services"></div>
+      </section>
+      <section class="card">
+        <h2>Registro attività</h2>
+        <p class="sub">Cosa hanno fatto gli agenti: esito, ora e durata.</p>
+        <ul class="done-list" id="activity"></ul>
+      </section>
+      <section class="card">
+        <h2>Ultimi risultati</h2>
+        <p class="sub">Le ultime risposte degli agenti.</p>
+        <ul class="done-list" id="inbox"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div class="backdrop" id="backdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Agente</h3>
+    <p class="role" id="modalRole"></p>
+    <div class="meta" id="modalMeta"></div>
+    <textarea id="taskText" placeholder="Scrivi il compito per questo agente..."></textarea>
+    <div class="row">
+      <button class="btn dark" id="assignBtn">Assegna compito</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="closeModal">Chiudi</button>
+    </div>
+    <div class="out" id="modalOut" style="display:none"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/company.js"></script>
+</body>
+</html>

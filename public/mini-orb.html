@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ULTRON · Mini HUD</title>
+  <style>
+    :root { --accent: #ff2d2d; --bg: #040810; --line: rgba(255,45,45,0.28); --text: #eef5fc; --muted: #8ea2b8; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 34%, #0b1626, #03060c 75%); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+    .wrap { display: flex; flex-direction: column; height: 100%; padding: 10px 12px; gap: 8px; }
+    .head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    .head b { color: #fff; letter-spacing: 0.22em; }
+    .head a { color: #7fe3ee; text-decoration: none; font-size: 10.5px; cursor: pointer; }
+    .orb-box { position: relative; flex: 0 0 165px; display: grid; place-items: center; cursor: pointer; }
+    #mini-canvas { width: 165px; height: 165px; display: block; }
+    .state { text-align: center; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #7fe3ee; }
+    .reply { flex: 1; min-height: 54px; overflow-y: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(7, 13, 22, 0.78); font-size: 12.5px; line-height: 1.42; color: var(--text); }
+    .bar { display: flex; gap: 6px; }
+    .bar input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: #fff; font-size: 12.5px; outline: 0; }
+    .bar input:focus { border-color: var(--accent); }
+    .btn { cursor: pointer; border: 1px solid var(--line); background: rgba(255,45,45,0.16); color: #fff; border-radius: 9px; padding: 0 11px; font-size: 12px; font-weight: 600; }
+    .btn:hover { background: rgba(255,45,45,0.34); }
+    .btn.on { background: #1e90ff; border-color: #7fe3ee; }
+    .quick { display: flex; gap: 6px; }
+    .quick button { flex: 1; padding: 5px 6px; font-size: 11px; border-radius: 8px; border: 1px solid rgba(140,165,190,0.22); background: rgba(255,255,255,0.04); color: #cfe2f5; cursor: pointer; }
+    .quick button:hover { border-color: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <span><b>ULTRON</b> · MINI HUD</span>
+      <a id="open-full" title="Apri interfaccia completa">Apri tutto ↗</a>
+    </div>
+    <div class="orb-box" id="orb-hit" title="Clicca il Mini-Nucleo per parlare o fermare ULTRON">
+      <canvas id="mini-canvas" width="330" height="330"></canvas>
+    </div>
+    <div class="state" id="mini-state">COLLEGAMENTO…</div>
+    <div class="reply" id="mini-reply">Clicca il Mini-Nucleo o scrivi qui sotto un comando rapido.</div>
+    <div class="quick">
+      <button type="button" id="q-screen">👁 Guarda schermo</button>
+      <button type="button" id="q-stop">⏹ Stop</button>
+    </div>
+    <form class="bar" id="mini-form" autocomplete="off">
+      <input id="mini-in" placeholder="Chiedi o comanda…" aria-label="Comando rapido">
+      <button type="button" class="btn" id="mini-mic" title="Parla">🎙</button>
+      <button type="submit" class="btn">→</button>
+    </form>
+  </div>
+  <script type="module" src="/mini-orb.js"></script>
+</body>
+</html>

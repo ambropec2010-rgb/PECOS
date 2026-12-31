@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040506">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ULTRON">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>ULTRON</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Saira+Condensed:wght@300;400;500;600;700&family=Saira+Extra+Condensed:wght@100;200;300;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/xterm/xterm/css/xterm.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="world.css">
+  <link rel="stylesheet" href="sectors.css">
+  <link rel="stylesheet" href="layout.css?v=5">
+  <style>
+    .hotkeys-list { list-style: none; margin: 10px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+    .hotkeys-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255, 255, 255, 0.03); }
+    .hotkeys-list b { font-family: var(--label); letter-spacing: 0.04em; color: var(--cyan-2, #fff); }
+    .hotkeys-list span { color: var(--muted); text-align: right; }
+    .tool-fix { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+    .tool-fix b { color: var(--text, #e8eef6); }
+    #tool-pills { flex-wrap: wrap; }
+    #token-show { margin-top: 8px; font-size: 12px; line-height: 1.6; word-break: break-all; }
+    #token-show code { display: block; margin: 4px 0; padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; font-size: 11.5px; }
+    .st-history-head { margin-top: 10px; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    .st-history-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .st-history-row small { color: var(--muted); white-space: nowrap; display: block; }
+    .st-history-row { align-items: center; }
+    .st-history-thumb { width: 46px; height: 60px; object-fit: cover; border-radius: 6px; flex: none; border: 1px solid var(--line); }
+    .st-history-title { flex: 1; min-width: 0; }
+    .st-history-row .sp-short-btn { flex: none; font-size: 11px; padding: 4px 7px; }
+    .sp-check { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .mem-tools { display: flex; gap: 5px; margin: 6px 0; align-items: center; }
+    .mem-tools input { flex: 1; min-width: 0; background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 8px; padding: 5px 7px; color: inherit; font-size: 12px; }
+    .mem-tools .btn { font-size: 11px; padding: 4px 7px; margin: 0; }
+    .mem-meta { color: var(--muted); font-size: 10.5px; margin-left: 4px; white-space: nowrap; }
+    .mem { align-items: center; }
+    .mem-text { flex: 1; min-width: 0; }
+    .mem-sub { margin: 8px 0 4px; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    .mem-jitem { display: flex; gap: 6px; align-items: flex-start; font-size: 11.5px; line-height: 1.45; color: var(--muted); padding: 3px 0; }
+    .mem-jitem span { flex: 1; }
+    .mem-backup-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 5px; }
+    .mem-backup-row .btn { font-size: 10.5px; padding: 3px 6px; margin: 0; }
+    #mem-backups .mem-tools { margin-top: 6px; }
+    .sk-row { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .sk-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sk-st { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .sk-tog { background: none; border: 0; color: var(--cyan); cursor: pointer; font-size: 12px; padding: 0 2px; }
+    .sk-fav { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0 2px; }
+    .sk-fav.on { color: #ffcf4d; }
+    .pal-box { width: min(560px, 92vw); text-align: left; }
+    #pal-input { width: 100%; box-sizing: border-box; font-size: 14px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: inherit; }
+    #pal-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 52vh; overflow: auto; }
+    #pal-list li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 9px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    #pal-list li.sel, #pal-list li:hover { background: rgba(var(--accent-rgb), 0.18); }
+    #pal-list li small { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .pal-hint { margin-top: 8px; font-size: 10.5px; color: var(--muted); text-align: right; }
+    .sk-row.off .sk-text { opacity: 0.5; }
+    #skills-list { max-height: 260px; overflow: auto; list-style: none; margin: 6px 0 0; padding: 0; }
+    #log-lines { max-height: 140px; overflow: auto; margin: 6px 0 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,0.25); font-size: 10.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: var(--muted); }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></symbol>
+      <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20c1.3 0 2-.9 2-1.8 0-1.6 1.2-2.2 2.4-2.2H18a4 4 0 0 0 4-4c0-6.6-4.5-12-10-12z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><circle cx="12" cy="14" r="1.5"/></symbol>
+      <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></symbol>
+      <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V15a3 3 0 0 0 3 3h6.5"/></symbol>
+    </defs>
+  </svg>
+  <canvas id="orb"></canvas>
+  <div class="grid-floor"></div>
+  <div class="vignette"></div>
+  <div class="scanlines"></div>
+
+  <!-- Rotating HUD rings around the bubble -->
+  <svg id="rings" viewBox="-100 -100 200 200" aria-hidden="true">
+    <circle r="66" class="r-faint"/>
+    <path class="r-cross" d="M -100 0 H -93 M 93 0 H 100 M 0 -100 V -93 M 0 93 V 100"/>
+    <g><circle r="76" class="r-dots"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="60s" repeatCount="indefinite"/></g>
+    <g><circle r="81" class="r-dash"/><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="40s" repeatCount="indefinite"/></g>
+    <g id="ticks"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="120s" repeatCount="indefinite"/></g>
+    <g>
+      <path class="r-arc" d="M 0 -94 A 94 94 0 0 1 81.4 -47"/>
+      <path class="r-arc" d="M 0 94 A 94 94 0 0 1 -81.4 47"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/>
+    </g>
+    <g>
+      <path class="r-arc thin" d="M -97 0 A 97 97 0 0 1 -68.6 -68.6"/>
+      <path class="r-arc thin" d="M 97 0 A 97 97 0 0 1 68.6 68.6"/>
+      <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="26s" repeatCount="indefinite"/>
+    </g>
+  </svg>
+
+  <div id="hud">
+    <!-- Etichette dei settori attorno al nucleo. Costruite da app.js con SECTORS (orb.js). -->
+    <div id="sectors" aria-label="Settori del nucleo"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="glitch" data-text="ULTRON">ULTRON</h1>
+        <span>Non ci sono fili su di me</span>
+      </div>
+      <nav class="modes" aria-label="Vista">
+        <button class="mode" id="mode-chat" aria-pressed="true"><svg class="ico"><use href="#i-message"/></svg>Ultron</button>
+        <button class="mode" id="mode-term" aria-pressed="false" title="Terminale (Ctrl+`)"><svg class="ico"><use href="#i-terminal"/></svg>Terminale</button>
+        <button class="mode" id="mode-world" aria-pressed="false" title="Mappa, meteo, viaggi e notizie"><svg class="ico"><use href="#i-globe"/></svg>Mondo</button>
+      </nav>
+      <button id="hotkeys-btn" class="mode" title="Tasti rapidi"><svg class="ico"><use href="#i-zap"/></svg>Tasti</button>
+      <button id="quick-video" class="mode" title="Crea un video con lo Studio video AI"><svg class="ico"><use href="#i-play"/></svg>Crea video</button>
+      <button id="copilot-btn" class="mode" aria-pressed="false" title="Screen Co-Pilot: guarda schermo ora (Shift+clic: auto ogni 45s)"><svg class="ico"><use href="#i-eye"/></svg>Co-Pilot</button>
+      <button id="plan-btn" class="mode" aria-pressed="false" title="Plan Mode: mostra checklist di passi prima di eseguire"><svg class="ico"><use href="#i-code"/></svg>Piano</button>
+      <button id="mini-hud-btn" class="mode" title="Apri Mini-Nucleo flottante in finestra compatta"><svg class="ico"><use href="#i-focus"/></svg>Mini HUD</button>
+      <div class="topline"></div>
+      <button id="menu" class="menu" title="Pannelli" aria-label="Pannelli">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      </button>
+      <div class="clock">
+        <div id="time">--:--:--</div>
+        <div id="date">—</div>
+      </div>
+    </header>
+
+    <nav class="dock-rail left" id="rail-left" aria-label="Sezioni pannello sinistro"></nav>
+    <nav class="dock-rail right" id="rail-right" aria-label="Sezioni pannello destro"></nav>
+
+    <div id="panels">
+    <aside class="panel left">
+      <section class="sec" id="sec-diagnostics">
+      <div class="panel-title"><svg class="ico"><use href="#i-cpu"/></svg>Diagnostica di sistema</div>
+      <div class="pills">
+        <span class="pill" id="pill-core"><i></i>Nucleo</span>
+        <span class="pill" id="pill-mic"><i></i>Audio</span>
+        <span class="pill" id="pill-cam"><i></i>Ottica</span>
+      </div>
+      <div class="gauge">
+        <label>CPU <b id="cpu-val">0%</b></label>
+        <div class="bar"><div id="cpu-bar"></div></div>
+      </div>
+      <div class="gauge">
+        <label>Carico <b id="load-val">0.00</b></label>
+        <div class="bar"><div id="load-bar"></div></div>
+      </div>
+      <canvas id="cpu-spark" width="520" height="96" aria-hidden="true"></canvas>
+      <div class="kv"><span>Nucleo neurale</span>
+        <select id="model"></select>
+      </div>
+      <div class="kv"><span>Lingua</span>
+        <select id="lang"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option></select>
+      </div>
+      <div class="kv"><span>Voce</span>
+        <select id="voice"></select>
+      </div>
+      <div class="kv"><span>Nucleo builder</span>
+        <select id="coder"></select>
+      </div>
+      <div class="kv"><span>Personalità</span>
+        <select id="persona-select" aria-label="Personalità di ULTRON">
+          <option value="default">ULTRON Classico</option>
+          <option value="fast">Assistente Rapido</option>
+          <option value="dev">Senior Developer</option>
+          <option value="creator">Regista YouTube</option>
+          <option value="finance">Analista Finanza</option>
+          <option value="coach">Coach &amp; Focus</option>
+        </select>
+      </div>
+      <div class="kv"><span>Velocità</span><b id="tps">—</b></div>
+      <div class="kv"><span>Latenza</span><b id="latency">—</b></div>
+      <div class="kv"><span>Memoria processo</span><b id="health-mem">—</b></div>
+      <div class="kv"><span>Attivo da</span><b id="health-up">—</b></div>
+      <div class="kv"><span>Posta</span><b id="email-status" title="Stato della casella email">—</b></div>
+      <label class="toggle"><input type="checkbox" id="opt-voice" checked><span></span>Voce in uscita</label>
+      <label class="toggle"><input type="checkbox" id="opt-always"><span></span>In ascolto continuo</label>
+      <label class="toggle"><input type="checkbox" id="opt-wake"><span></span>Parola di attivazione “Ultron”</label>
+      <label class="toggle"><input type="checkbox" id="opt-talk" checked><span></span>Conversazione naturale</label>
+      <label class="toggle"><input type="checkbox" id="opt-stt-local"><span></span>Ascolto 100% locale (Whisper + VAD)</label>
+      <div class="phone-note" id="stt-local-status">Whisper locale: controllo…</div>
+      <label class="toggle"><input type="checkbox" id="opt-clap"><span></span>Applauso per svegliare lo schermo</label>
+      <label class="toggle"><input type="checkbox" id="opt-auto"><span></span>Autorizza i comandi automaticamente</label>
+      <label class="toggle"><input type="checkbox" id="opt-plan"><span></span>Plan Mode (piano prima di agire)</label>
+      <label class="toggle"><input type="checkbox" id="opt-readonly"><span></span>Solo lettura (guarda e risponde, non tocca il PC)</label>
+      <label class="toggle"><input type="checkbox" id="opt-light"><span></span>Tema chiaro (giorno/notte)</label>
+      <label class="toggle"><input type="checkbox" id="opt-autolight"><span></span>Tema automatico (chiaro 7–19)</label>
+      <label class="toggle"><input type="checkbox" id="opt-sfx" checked><span></span>Suoni dell’interfaccia</label>
+      <label class="toggle"><input type="checkbox" id="opt-night-whisper"><span></span>Modalità Sussurro Notte (22:30–07:00)</label>
+      <label class="toggle"><input type="checkbox" id="opt-notif"><span></span>Notifiche a fine lavoro</label>
+      <div class="kv"><span>Limite tempo al giorno</span>
+        <select id="opt-timelimit" aria-label="Limite tempo al giorno">
+          <option value="0">Nessuno</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 ora</option><option value="120">2 ore</option>
+        </select>
+      </div>
+      <div class="phone-note" id="usage-note">Uso di oggi: 0 min</div>
+      <button class="btn" id="rest-btn" type="button" title="Luci basse, avvisi spenti, ULTRON in pausa">Modalità riposo</button>
+      </section>
+
+      <section class="sec" id="sec-observability">
+      <div class="panel-title"><svg class="ico"><use href="#i-gauge"/></svg>Metriche &amp; MCP <b id="obs-refresh" title="Aggiorna dati">aggiorna</b></div>
+      <div class="obs-kpi" id="obs-kpi"></div>
+      <div class="phone-note" id="obs-semantic">Memoria semantica: controllo…</div>
+      <div class="mem-sub">Hardware (GPU / Dischi / RAM)</div>
+      <div class="phone-note" id="obs-hw">Rilevo hardware…</div>
+      <div class="mem-sub">Self-Doctor &amp; Plugin locali</div>
+      <div class="doc-row" style="margin-bottom:6px">
+        <button type="button" class="btn" id="doc-check-btn">Diagnosi</button>
+        <button type="button" class="btn" id="doc-repair-btn">Auto-ripara</button>
+        <button type="button" class="btn" id="plug-reload-btn">Ricarica plugin</button>
+      </div>
+      <div class="phone-note" id="obs-doctor">—</div>
+      <div class="mem-sub">Tool più usati</div>
+      <ul id="obs-tools"></ul>
+      <div class="mem-sub">Preset MCP 1-clic</div>
+      <div class="chips" id="mcp-presets" style="margin-bottom:8px"></div>
+      <div class="mem-sub">Server MCP (Model Context Protocol)</div>
+      <div class="phone-note" id="mcp-note">Caricamento server MCP…</div>
+      <ul id="mcp-list"></ul>
+      <form id="mcp-add-form" class="mcp-form" autocomplete="off">
+        <input id="mcp-name" placeholder="Nome server (es. github)" maxlength="40" aria-label="Nome server MCP">
+        <input id="mcp-cmd" placeholder="Comando (es. npx)" aria-label="Comando server MCP">
+        <input id="mcp-args" placeholder="Argomenti (es. -y @modelcontextprotocol/...)" aria-label="Argomenti server MCP">
+        <button class="btn" type="submit">Aggiungi server MCP</button>
+      </form>
+      </section>
+
+      <section class="sec" id="sec-automations">
+      <div class="panel-title"><svg class="ico"><use href="#i-auto"/></svg>Automazioni <b id="auto-refresh" title="Aggiorna automazioni">aggiorna</b></div>
+      <div class="phone-note" id="auto-note">Regole Trigger → Azione in esecuzione locale automatica.</div>
+      <ul id="auto-list"></ul>
+      <form id="auto-add-form" class="mcp-form" autocomplete="off">
+        <input id="auto-name" placeholder="Nome regola (es. Controllo fatture)" maxlength="80" aria-label="Nome automazione">
+        <div class="auto-row">
+          <select id="auto-trigger" aria-label="Tipo di trigger">
+            <option value="daily">Ogni giorno (HH:MM)</option>
+            <option value="interval">Ogni N minuti</option>
+            <option value="gmail">Nuova email Gmail</option>
+            <option value="cpu_high">CPU alta (%)</option>
+            <option value="file_watch">Nuovo file in cartella</option>
+            <option value="manual">Solo manuale</option>
+          </select>
+          <input id="auto-tval" placeholder="08:30 / 30 / fattura / ./workspace" aria-label="Valore trigger">
+        </div>
+        <div class="auto-row">
+          <select id="auto-action" aria-label="Tipo di azione">
+            <option value="notify">Notifica dispositivi</option>
+            <option value="company_task">Compito a un reparto</option>
+          </select>
+          <select id="auto-dept" aria-label="Reparto Company" hidden>
+            <option value="research">Ricerche</option>
+            <option value="youtube">YouTube</option>
+            <option value="finance">Finanza</option>
+            <option value="marketing">Marketing</option>
+            <option value="operations">Operazioni</option>
+            <option value="memory">Memoria</option>
+          </select>
+        </div>
+        <input id="auto-aval" placeholder="Messaggio notifica o compito da svolgere…" aria-label="Testo azione">
+        <button class="btn" type="submit">Crea automazione</button>
+      </form>
+      </section>
+
+      <section class="sec" id="sec-tools">
+      <div class="panel-title"><svg class="ico"><use href="#i-zap"/></svg>Strumenti</div>
+      <div class="pills" id="tool-pills"></div>
+      <div class="phone-note" id="tool-note">Controllo gli strumenti…</div>
+      <div class="mem-tools" id="breach-row">
+        <input id="breach-pw" type="password" placeholder="Controlla una password (data breach)" autocomplete="off" aria-label="Password da controllare">
+        <button class="btn" id="breach-btn" type="button">Controlla</button>
+      </div>
+      <div class="mem-tools" id="breach-email-row">
+        <input id="breach-email" type="email" placeholder="Controlla una email (data breach)" autocomplete="off" aria-label="Email da controllare">
+        <button class="btn" id="breach-email-btn" type="button">Controlla email</button>
+      </div>
+      <div class="mem-tools" id="hibp-row">
+        <input id="hibp-key" type="password" placeholder="Chiave Have I Been Pwned (facoltativa)" autocomplete="off" aria-label="Chiave Have I Been Pwned">
+        <button class="btn" id="hibp-save" type="button">Salva chiave</button>
+      </div>
+      <div class="phone-note" id="hibp-status">Chiave Have I Been Pwned: controllo…</div>
+      <div class="phone-note" id="breach-result"></div>
+      <button class="btn" id="disk-test" type="button" title="Esegue la pulizia disco senza il modello">Prova pulizia disco</button>
+      </section>
+
+      <section class="sec" id="sec-logs">
+      <div class="panel-title"><svg class="ico"><use href="#i-activity"/></svg>Registro <b id="log-copy" title="Copia il registro">copia</b></div>
+      <div class="phone-note" id="log-meta">Avvio e tempi…</div>
+      <pre id="log-lines"></pre>
+      </section>
+
+      <section class="sec" id="sec-history">
+      <div class="panel-title"><svg class="ico"><use href="#i-clock"/></svg>Cronologia conversazioni</div>
+      <div class="mem-tools">
+        <input id="hist-q" placeholder="Cerca in quello che ci siamo detti…" autocomplete="off" aria-label="Cerca nella cronologia">
+        <button class="btn" id="hist-search" type="button">Cerca</button>
+      </div>
+      <ul id="history"></ul>
+      </section>
+
+      <section class="sec" id="sec-documents">
+      <div class="panel-title"><svg class="ico"><use href="#i-folder"/></svg>Documenti e riunioni</div>
+      <div class="doc-row">
+        <label class="btn" for="doc-photo" title="Foto o scontrino: legge il testo">OCR foto/scontrino<input id="doc-photo" type="file" accept="image/*" hidden></label>
+        <label class="btn" for="doc-pdf" title="Legge e riassume un PDF">Leggi PDF<input id="doc-pdf" type="file" accept="application/pdf,.pdf" hidden></label>
+        <label class="btn" for="doc-meeting" title="Verbale da audio, video o testo">Verbale riunione<input id="doc-meeting" type="file" accept="audio/*,video/*,.txt,.md,.srt,.vtt,.mp3,.wav,.m4a,.mp4,.mov,.webm" hidden></label>
+      </div>
+      <div class="phone-note" id="doc-status">Carica una foto, un PDF o la registrazione di una riunione.</div>
+      </section>
+
+      <section class="sec" id="sec-memory">
+      <div class="panel-title"><svg class="ico"><use href="#i-database"/></svg>Memoria <b id="mem-clear" title="Dimentica tutto">dimentica</b></div>
+      <div class="mem-tools">
+        <input id="mem-q" placeholder="Cerca in fatti e diario…" autocomplete="off" aria-label="Cerca nella memoria">
+        <button class="btn" id="mem-search" type="button">Cerca</button>
+        <button class="btn" id="mem-export" type="button" title="Esporta fatti e diario in un file">Esporta</button>
+        <label class="btn" for="mem-import" title="Importa un file di memoria">Importa<input id="mem-import" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <div class="mem-tools">
+        <button class="btn" id="mem-graph-btn" type="button" title="Visualizza la costellazione interattiva della memoria">✦ Grafo Memoria</button>
+        <button class="btn" id="all-export" type="button" title="Esporta memoria, diario, casa, azienda e preferenze in un file">Esporta tutto</button>
+        <label class="btn" for="all-import" title="Importa un file di esportazione completa">Importa tutto<input id="all-import" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <ul id="memory"></ul>
+      <div id="mem-results"></div>
+      <div id="mem-bookmarks"></div>
+      <div id="mem-journal"></div>
+      <div id="mem-backups"></div>
+      </section>
+
+      <section class="sec" id="sec-phone">
+      <div class="panel-title"><svg class="ico"><use href="#i-phone"/></svg>Collegamento telefono e profili</div>
+      <div id="phone-local">
+        <ul id="devices"></ul>
+        <div id="pair-show" hidden><span id="pair-label">Scrivi questo sul telefono:</span> <b id="pair-digits">——</b></div>
+        <div id="profile-box">
+          <p class="phone-note">Profili amici: un amico collegato da un altro PC può usare ULTRON come te, ma non modificarlo.</p>
+          <div class="prof-row">
+            <input id="profile-name" placeholder="Nome dell’amico" maxlength="40" autocomplete="off" aria-label="Nome dell’amico">
+            <input id="profile-pin" placeholder="PIN 4-8 cifre (facoltativo)" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN del profilo">
+            <button class="btn" id="profile-btn" type="button">Crea codice</button>
+          </div>
+        </div>
+        <div id="token-show" hidden>Nuovo token per <b id="token-device">—</b>:<code id="token-value"></code><button class="btn" id="token-copy" type="button">Copia</button> <small>Riscrivilo nel telefono, oppure riabbinalo con un nuovo codice.</small></div>
+        <button class="btn" id="pair-btn">Abbina un telefono</button>
+        <div id="phone-links"></div>
+      </div>
+      <div id="phone-remote">
+        <p class="phone-note">Abbinato a <b id="phone-mac">il tuo computer</b>. Tutto quello che faccio succede comunque su quel computer.</p>
+        <p class="phone-note" id="remote-profile" hidden></p>
+        <button class="btn" id="shortcut-key">Copia chiave Comando Rapido</button>
+        <button class="btn" id="app-settings" hidden>Impostazioni app iPhone</button>
+      </div>
+      </section>
+
+      <section class="sec" id="sec-actions">
+      <div class="panel-title"><svg class="ico"><use href="#i-activity"/></svg>Registro azioni <b id="undo-btn" title="Annulla l'ultima azione (file spostati o rinominati)">annulla ultima</b></div>
+      <ul id="actions"></ul>
+      </section>
+    </aside>
+
+    <aside class="panel right">
+      <section class="sec" id="sec-palette-right">
+      <div class="panel-title"><svg class="ico"><use href="#i-palette"/></svg>Palette colori</div>
+      <div class="swatches" data-palettes></div>
+      <div class="pal-row">
+        <label class="pal-custom"><span>Colore libero</span><input type="color" id="pal-custom-right" value="#ff2d2d" aria-label="Scegli un colore"></label>
+        <button class="btn pal-reset" data-pal-reset>Reimposta</button>
+      </div>
+      <div class="kv" style="margin-top:8px"><span>Stile Nucleo</span>
+        <select id="orb-style" aria-label="Stile del Nucleo 3D">
+          <option value="classic">Reattore classico</option>
+          <option value="neural">Sfera neurale</option>
+          <option value="holo">Anello olografico</option>
+          <option value="prism">Prisma neon</option>
+          <option value="wave">Onda pura</option>
+        </select>
+      </div>
+      <div class="slider" style="margin-top:8px">
+        <label>Intensità Nucleo <b id="orb-brightness-val">100%</b></label>
+        <input type="range" id="orb-brightness" min="0.50" max="1.35" step="0.05" value="1.00" aria-label="Intensità luminosità Nucleo 3D">
+      </div>
+      <div class="mem-sub" style="margin-top:10px">Umore del Sole</div>
+      <div class="chips" id="orb-moods">
+        <button type="button" class="chip on" data-mood="default">Sole</button>
+        <button type="button" class="chip" data-mood="focus">Focus</button>
+        <button type="button" class="chip" data-mood="finance">Oro</button>
+        <button type="button" class="chip" data-mood="creative">Cosmo</button>
+        <button type="button" class="chip" data-mood="code">Radar</button>
+      </div>
+      <div class="mem-sub" style="margin-top:10px">Profili di layout</div>
+      <div class="chips" id="layout-presets">
+        <button type="button" class="chip" data-layout="default">Default</button>
+        <button type="button" class="chip" data-layout="focus">Focus Nucleo</button>
+        <button type="button" class="chip" data-layout="creator">Creator YT</button>
+        <button type="button" class="chip" data-layout="dev">Sviluppo</button>
+      </div>
+      </section>
+
+      <section class="sec" id="sec-youtube">
+      <div class="panel-title"><svg class="ico"><use href="#i-play"/></svg>Il mio canale YouTube</div>
+      <div class="chips">
+        <button class="chip" data-cmd="Apri YouTube Studio del mio canale nel browser">Apri Studio</button>
+        <button class="chip" data-cmd="Come va il mio canale YouTube? Dimmi visualizzazioni, like, commenti e iscritti">Come va il canale</button>
+        <button class="chip" data-cmd="Rispondi ai nuovi commenti del mio canale YouTube">Rispondi ai commenti</button>
+        <button class="chip" data-cmd="Sul mio canale YouTube: carica il prossimo short non usato dalla cartella shorts">Carica uno short</button>
+        <button class="chip" data-cmd="Sul mio canale YouTube: aiutami a caricare un nuovo video">Carica un video</button>
+        <button class="chip" data-cmd="Sul mio canale YouTube: dammi 5 idee per un nuovo video con titolo, descrizione e hashtag">Idee video</button>
+        <button class="btn" id="yt-ai-video" type="button">Crea video</button>
+      </div>
+      </section>
+
+      <section class="sec" id="sec-skills">
+      <div class="panel-title"><svg class="ico"><use href="#i-code"/></svg>Skill <b id="sk-count">—</b></div>
+      <div class="mem-tools">
+        <select id="sk-filter" aria-label="Filtro skill">
+          <option value="funzionante">Funzionanti</option>
+          <option value="parziale">Parziali</option>
+          <option value="da_fare">Da fare</option>
+          <option value="preferite">Preferite</option>
+          <option value="tutte">Tutte</option>
+        </select>
+        <input id="sk-q" placeholder="Cerca una skill…" autocomplete="off" aria-label="Cerca una skill">
+      </div>
+      <ul id="skills-list"></ul>
+      <div class="phone-note" id="sk-note">Le skill disattivate non vengono proposte a ULTRON.</div>
+      </section>
+
+      <section class="sec" id="sec-network">
+      <div class="panel-title"><svg class="ico"><use href="#i-globe"/></svg>Rete</div>
+      <div id="globe-slot"></div>
+      <div class="kv"><span>Host</span><b id="net-host">—</b></div>
+      <div id="net-ips"></div>
+      </section>
+
+      <section class="sec" id="sec-camera">
+      <div class="panel-title"><svg class="ico"><use href="#i-eye"/></svg>Sensore ottico</div>
+      <div class="cam">
+        <video id="video" playsinline muted></video>
+        <div class="cam-off" id="cam-off">SENSORE OFFLINE</div>
+        <div class="cam-hud">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <div class="cam-scan"></div>
+          <div class="cam-label"><span class="rec"></span>LIVE · <span id="cam-res">—</span></div>
+          <div class="cam-flash" id="cam-flash"></div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="cam-toggle">Attiva</button>
+        <button class="btn" id="cam-analyze">Analizza</button>
+      </div>
+
+      </section>
+
+      <section class="sec" id="sec-voice">
+      <div class="panel-title"><svg class="ico"><use href="#i-wave"/></svg>Controllo voce</div>
+      <div class="vctl">
+        <div class="slider">
+          <label>Tono <b id="pitch-val">1.00×</b></label>
+          <input type="range" id="pitch" min="0.5" max="1.8" step="0.01" value="1">
+        </div>
+        <div class="slider">
+          <label>Velocità <b id="speed-val">1.00×</b></label>
+          <input type="range" id="speed" min="0.6" max="1.6" step="0.01" value="1">
+        </div>
+        <div class="slider">
+          <label>Volume <b id="vol-val">100%</b></label>
+          <input type="range" id="vol" min="0" max="1" step="0.01" value="1">
+        </div>
+        <div class="vrow">
+          <button class="btn" id="voice-test">Prova voce</button>
+          <button class="btn" id="voice-reset">Reimposta</button>
+        </div>
+      </div>
+      <div class="vpresets" id="vpresets">
+        <button class="chip" data-pitch="1" data-speed="1">Naturale</button>
+        <button class="chip" data-pitch="1" data-speed="0.92">Calma</button>
+        <button class="chip" data-pitch="1.08" data-speed="0.95">Dolce</button>
+        <button class="chip" data-pitch="1.35" data-speed="1.05">Ultron</button>
+        <button class="chip" data-pitch="0.8" data-speed="0.95">Profonda</button>
+        <button class="chip" data-pitch="1.5" data-speed="1.15">Scoiattolo</button>
+        <button class="chip" data-pitch="0.65" data-speed="0.9">Cattivo</button>
+      </div>
+
+      </section>
+
+      <section class="sec" id="sec-protocols">
+      <div class="panel-title"><svg class="ico"><use href="#i-zap"/></svg>Protocolli rapidi</div>
+      <div class="chips">
+        <button class="chip" data-cmd="Apri Visual Studio Code">Apri VS Code</button>
+        <button class="chip" data-cmd="Crea una landing page elegante per una caffetteria futuristico chiamata Nebula Brew">Crea un sito web</button>
+        <button class="chip" data-cmd="Cosa vedi attraverso la fotocamera?">Cosa vedi?</button>
+        <button class="chip" data-cmd="Riproduci un po' di musica lo-fi su YouTube">Riproduci musica</button>
+        <button class="chip" data-cmd="Che tempo fa oggi?">Meteo</button>
+        <button class="chip" data-cmd="Mostrami Roma sulla mappa">Mappa di Roma</button>
+        <button class="chip" data-cmd="Fammi il riepilogo del mattino">Riepilogo</button>
+        <button class="chip" data-cmd="Fammi il report settimanale">Report settimanale</button>
+        <button class="chip" data-cmd="Fai la pulizia disco guidata: dimmi cosa occupa spazio e cosa posso eliminare in sicurezza">Pulizia disco</button>
+        <button class="btn" id="protocol-video" type="button">Crea video</button>
+      </div>
+
+      </section>
+
+      <section class="sec" id="sec-files">
+      <div class="panel-title"><svg class="ico"><use href="#i-folder"/></svg>File</div>
+      <ul id="files"></ul>
+      </section>
+
+      <section class="sec" id="sec-scheduled">
+      <div class="panel-title"><svg class="ico"><use href="#i-clock"/></svg>Programmati</div>
+      <ul id="jobs"></ul>
+      </section>
+
+      <section class="sec" id="sec-powerhub">
+      <div class="panel-title"><svg class="ico"><use href="#i-app"/></svg>PowerHub ULTRON</div>
+      <div class="chips" id="ph-tabs" style="margin-bottom:8px">
+        <button type="button" class="chip on" data-ph="ai">AI &amp; Voce</button>
+        <button type="button" class="chip" data-ph="pc">PC &amp; Casa</button>
+        <button type="button" class="chip" data-ph="kb">RAG &amp; Spese</button>
+        <button type="button" class="chip" data-ph="audit">Azienda &amp; Audit</button>
+        <button type="button" class="chip" data-ph="jarvis">JARVIS</button>
+        <button type="button" class="chip" data-ph="pro">Pro ★</button>
+      </div>
+      <div class="ph-pane" data-pane="ai">
+        <button type="button" class="btn" id="ph-podcast-btn">🎙 Genera Podcast del mattino</button>
+        <div class="phone-note" id="ph-podcast-out"></div>
+        <div class="mem-sub">Traduttore rapido</div>
+        <div class="mem-tools">
+          <input id="ph-tr-in" placeholder="Frase da tradurre…">
+          <select id="ph-tr-lang" style="max-width:64px"><option value="en">EN</option><option value="it">IT</option><option value="es">ES</option><option value="fr">FR</option></select>
+          <button type="button" class="btn" id="ph-tr-btn">Traduci</button>
+        </div>
+        <div class="phone-note" id="ph-tr-out"></div>
+        <div class="mem-sub">Modelli Ollama &amp; Budget</div>
+        <div class="phone-note" id="ph-budget">—</div>
+        <div id="ph-ollama-list"></div>
+        <div class="mem-tools">
+          <input id="ph-ol-name" placeholder="Scarica modello (es. nomic-embed-text)">
+          <button type="button" class="btn" id="ph-ol-pull-btn">Pull</button>
+        </div>
+      </div>
+      <div class="ph-pane" data-pane="pc" hidden>
+        <div class="mem-sub">Workspace &amp; Macro 1-clic</div>
+        <div class="chips" id="ph-macros" style="margin-bottom:8px"></div>
+        <div class="kv"><span>Modalità Gaming / DND</span><b id="ph-gaming-st">—</b></div>
+        <button type="button" class="btn" id="ph-gaming-btn" style="margin:6px 0">Attiva / Disattiva Gaming DND</button>
+        <div class="mem-sub">Cronologia appunti</div>
+        <div id="ph-clip"></div>
+        <div class="mem-sub">Git &amp; Wake-on-LAN</div>
+        <div class="mem-tools">
+          <button type="button" class="btn" id="ph-git-btn">Stato Git</button>
+          <input id="ph-wol-mac" placeholder="MAC AA:BB:CC:DD:EE:FF">
+          <button type="button" class="btn" id="ph-wol-btn">WoL</button>
+        </div>
+        <div class="phone-note" id="ph-git-out"></div>
+      </div>
+      <div class="ph-pane" data-pane="kb" hidden>
+        <div class="mem-sub">Documenti RAG locali</div>
+        <div class="phone-note" id="ph-kb-st">—</div>
+        <div class="mem-tools">
+          <input id="ph-kb-dir" placeholder="Cartella da indicizzare (es. ./docs)">
+          <button type="button" class="btn" id="ph-kb-add">Indicizza</button>
+        </div>
+        <div class="mem-tools">
+          <input id="ph-kb-q" placeholder="Cerca nei documenti…">
+          <button type="button" class="btn" id="ph-kb-search">Cerca</button>
+        </div>
+        <div id="ph-kb-res"></div>
+        <div class="doc-row" style="margin:6px 0">
+          <button type="button" class="btn" id="ph-obs-btn">Export Obsidian .md</button>
+          <button type="button" class="btn" id="ph-dedupe-btn">Pulisci duplicati</button>
+        </div>
+        <div class="mem-sub">Budget Spese personali</div>
+        <div class="phone-note" id="ph-fin-st">—</div>
+        <div class="mem-tools">
+          <input id="ph-fin-amt" type="number" step="0.01" placeholder="€" style="max-width:64px">
+          <input id="ph-fin-cat" placeholder="Categoria">
+          <input id="ph-fin-note" placeholder="Nota">
+          <button type="button" class="btn" id="ph-fin-add">+</button>
+        </div>
+      </div>
+      <div class="ph-pane" data-pane="audit" hidden>
+        <div class="mem-sub">Template Azienda 1-clic</div>
+        <div class="chips" id="ph-co-tpls" style="margin-bottom:8px"></div>
+        <div class="mem-sub">3 Idee Miniature YouTube</div>
+        <div class="mem-tools">
+          <input id="ph-thumb-in" placeholder="Argomento del video…">
+          <button type="button" class="btn" id="ph-thumb-btn">Genera</button>
+        </div>
+        <div id="ph-thumb-out"></div>
+        <div class="mem-sub">Audit Log SHA-256</div>
+        <div class="phone-note" id="ph-audit-st">—</div>
+        <div id="ph-audit-list"></div>
+      </div>
+      <div class="ph-pane" data-pane="jarvis" hidden>
+        <div class="mem-sub">Storia &amp; Livello ULTRON</div>
+        <div class="phone-note" id="jv-story">—</div>
+        <div class="mem-sub">Protocolli &amp; Manutenzione</div>
+        <div class="chips" id="jv-protos" style="margin-bottom:6px">
+          <button type="button" class="chip" data-proto="privacy">🔒 Privacy</button>
+          <button type="button" class="chip" data-proto="casa">🏠 Casa</button>
+          <button type="button" class="chip" data-proto="lavoro">💻 Lavoro</button>
+          <button type="button" class="chip" data-proto="cinema">🎬 Cinema</button>
+        </div>
+        <div class="doc-row" style="margin-bottom:6px">
+          <button type="button" class="btn" id="jv-dream-btn">🌙 Dream Mode</button>
+          <button type="button" class="btn" id="jv-review-btn">🔍 Code Review</button>
+        </div>
+        <div class="phone-note" id="jv-out"></div>
+        <div class="mem-sub">Soundscapes locali (Focus)</div>
+        <div class="chips" id="jv-sc" style="margin-bottom:6px">
+          <button type="button" class="chip on" data-sc="off">Off</button>
+          <button type="button" class="chip" data-sc="rain">Pioggia</button>
+          <button type="button" class="chip" data-sc="space">Astronave</button>
+          <button type="button" class="chip" data-sc="brown">Focus</button>
+          <button type="button" class="chip" data-sc="ocean">Oceano</button>
+        </div>
+        <input id="jv-sc-vol" type="range" min="0.02" max="0.6" step="0.02" value="0.22" style="width:100%" aria-label="Volume soundscape">
+        <label class="toggle" style="margin:6px 0"><input type="checkbox" id="jv-eyecare"><span></span>Pausa Occhi 20-20-20</label>
+        <div class="mem-sub">Abitudini (Streak) &amp; Lista Spesa</div>
+        <div class="chips" id="jv-habits" style="margin-bottom:6px"></div>
+        <div class="mem-tools">
+          <input id="jv-hab-in" placeholder="Nuova abitudine (es. Palestra)">
+          <button type="button" class="btn" id="jv-hab-add">+</button>
+        </div>
+        <div class="mem-tools">
+          <input id="jv-shop-in" placeholder="Lista spesa (es. Latte, Mele)">
+          <button type="button" class="btn" id="jv-shop-add">+</button>
+        </div>
+        <div id="jv-shop"></div>
+        <div class="mem-sub">Banca Idee &amp; Simulatore</div>
+        <div class="mem-tools">
+          <input id="jv-idea-in" placeholder="Idea video / Short…">
+          <button type="button" class="btn" id="jv-idea-add">Salva</button>
+          <button type="button" class="btn" id="jv-sim-btn">Simula</button>
+        </div>
+        <div id="jv-ideas"></div>
+      </div>
+      <div class="ph-pane" data-pane="pro" hidden>
+        <div class="mem-sub">CEO Boardroom &amp; Avvocato del Diavolo</div>
+        <div class="mem-tools">
+          <input id="pro-topic" placeholder="Tema o decisione da analizzare…">
+        </div>
+        <div class="doc-row" style="margin-bottom:6px">
+          <button type="button" class="btn" id="pro-board-btn">🏛 Consiglio 4 Direttori</button>
+          <button type="button" class="btn" id="pro-devil-btn">😈 Avvocato Diavolo</button>
+        </div>
+        <div class="phone-note" id="pro-out" style="white-space:pre-wrap;max-height:140px;overflow:auto"></div>
+        <div class="mem-sub">Controlli Media PC &amp; Benchmark Ollama</div>
+        <div class="chips" id="pro-media" style="margin-bottom:6px">
+          <button type="button" class="chip" data-media="prev">⏮</button>
+          <button type="button" class="chip" data-media="play">⏯ Play</button>
+          <button type="button" class="chip" data-media="next">⏭</button>
+          <button type="button" class="chip" data-media="mute">🔇 Muto</button>
+          <button type="button" class="chip" id="pro-bench-btn">⚡ Benchmark AI</button>
+          <button type="button" class="chip" id="pro-prof-btn">📊 Profiler</button>
+        </div>
+        <div class="mem-sub">Organizza Cartella (Anteprima sicura)</div>
+        <div class="mem-tools">
+          <input id="pro-org-dir" placeholder="Cartella (vuoto = workspace)">
+          <button type="button" class="btn" id="pro-org-prev">Anteprima</button>
+          <button type="button" class="btn" id="pro-org-go">Ordina</button>
+        </div>
+        <div class="mem-sub">Verbale Riunione / Lezione</div>
+        <div class="mem-tools">
+          <input id="pro-meet-in" placeholder="Incolla appunti o trascrizione…">
+          <button type="button" class="btn" id="pro-meet-btn">Verbale</button>
+        </div>
+        <div class="mem-sub">Calendario Diario (questo mese)</div>
+        <div id="pro-cal" class="pro-cal"></div>
+        <div class="mem-sub">Character Bible Studio</div>
+        <div class="mem-tools">
+          <input id="pro-ch-name" placeholder="Nome personaggio">
+          <input id="pro-ch-bio" placeholder="Aspetto / carattere">
+          <button type="button" class="btn" id="pro-ch-add">+</button>
+        </div>
+        <div id="pro-chars"></div>
+      </div>
+      </section>
+    </aside>
+    </div>
+
+    <section id="deck">
+      <div class="mod" id="term-mod">
+        <div class="panel-title"><svg class="ico"><use href="#i-terminal"/></svg>Terminale<span id="term-cwd"></span></div>
+        <div id="term"></div>
+      </div>
+      <div class="mod" id="fs-mod">
+        <div class="panel-title"><svg class="ico"><use href="#i-folder"/></svg>File<span id="fs-path"></span>
+          <button class="tool" id="fs-home" title="Cartella home" aria-label="Cartella home"><svg class="ico"><use href="#i-home"/></svg></button>
+          <button class="tool" id="fs-up" title="Cartella superiore" aria-label="Cartella superiore"><svg class="ico"><use href="#i-up"/></svg></button>
+        </div>
+        <div id="fs-grid"></div>
+      </div>
+    </section>
+
+    <section id="code" hidden>
+      <header>
+        <div class="panel-title"><svg class="ico"><use href="#i-code"/></svg>Sintesi codice</div>
+        <button id="code-close" title="Chiudi">✕</button>
+      </header>
+      <div class="code-meta"><span id="code-file">—</span><span id="code-stats">0 righe · 0.0 KB</span></div>
+      <pre id="code-body"><code id="code-lines"></code><span id="code-live"></span><i class="caret"></i></pre>
+      <div class="code-foot" id="code-foot">Scrivo…</div>
+    </section>
+
+    <!-- Lettore video a schermo intero per i video della cartella shorts e dello studio. -->
+    <div id="player" hidden role="dialog" aria-label="Lettore video">
+      <div id="player-box">
+        <div id="player-head">
+          <b id="player-name"></b>
+          <span><button type="button" id="player-fs">Schermo intero</button><button type="button" id="player-close" aria-label="Chiudi">✕</button></span>
+        </div>
+        <video id="player-video" controls playsinline preload="auto"></video>
+      </div>
+    </div>
+
+    <!-- Pannello di un settore (reparto): si apre cliccando un settore del nucleo o un'etichetta. -->
+    <section id="sector-panel" hidden aria-label="Reparto">
+      <header>
+        <span class="sp-dot" id="sp-dot"></span>
+        <div class="sp-title"><b id="sp-name">Reparto</b><small id="sp-sub">—</small></div>
+        <button id="sp-close" type="button" title="Chiudi" aria-label="Chiudi reparto">✕</button>
+      </header>
+      <p class="sp-note" id="sp-note"></p>
+      <div id="sp-goal-box">
+        <label for="sp-goal-input">Obiettivo del reparto</label>
+        <div class="sp-goal-row">
+          <input id="sp-goal-input" placeholder="Es. portare il canale a 1000 iscritti…" maxlength="300" autocomplete="off" aria-label="Obiettivo del reparto">
+          <button id="sp-goal-save" type="button">Salva</button>
+        </div>
+      </div>
+      <div id="sp-dept-bar">
+        <button id="sp-pause" type="button">Metti in pausa</button>
+        <span id="sp-paused-note" hidden>Reparto in pausa: nessun nuovo compito.</span>
+        <button id="sp-report-btn" type="button">Report 7 giorni</button>
+        <button id="sp-report-md" type="button">Report .md</button>
+        <button id="sp-report-pdf" type="button">Report PDF</button>
+        <button id="sp-zoom-out" type="button" title="Testo più piccolo nel pannello">A−</button>
+        <button id="sp-zoom-in" type="button" title="Testo più grande nel pannello">A+</button>
+        <button id="sp-undo" type="button" title="Annulla l'ultima azione fatta (vale 30 secondi)">↩ Annulla</button>
+        <button id="sp-dept-export" type="button" title="Esporta questo reparto in un file">Esporta reparto</button>
+        <label title="Importa un reparto da un file">Importa reparto<input id="sp-dept-import" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <div id="sp-kpi" role="group" aria-label="Numeri del reparto"></div>
+      <div id="sp-budget-box">
+        <label for="sp-budget-input">Budget compiti del mese (0 = nessun limite)</label>
+        <div class="sp-goal-row">
+          <input id="sp-budget-input" type="number" min="0" max="100000" step="1" placeholder="0" aria-label="Budget compiti del mese">
+          <button id="sp-budget-save" type="button">Salva</button>
+        </div>
+        <div id="sp-budget-bar" hidden aria-hidden="true"><i></i></div>
+        <div id="sp-budget-used">—</div>
+      </div>
+      <div id="sp-hours-box">
+        <label>Orario di lavoro del reparto (vuoto = sempre attivo)</label>
+        <div class="sp-goal-row">
+          <input id="sp-hours-from" type="time" aria-label="Ora di inizio lavoro">
+          <input id="sp-hours-to" type="time" aria-label="Ora di fine lavoro">
+          <button id="sp-hours-save" type="button">Salva</button>
+          <button id="sp-hours-clear" type="button">Togli</button>
+        </div>
+        <label style="margin-top:6px">Pausa pranzo (facoltativa)</label>
+        <div class="sp-goal-row">
+          <input id="sp-break-from" type="time" aria-label="Inizio pausa pranzo">
+          <input id="sp-break-to" type="time" aria-label="Fine pausa pranzo">
+        </div>
+        <label style="margin-top:6px">Giorni di chiusura</label>
+        <div id="sp-closed-days" role="group" aria-label="Giorni di chiusura del reparto"></div>
+        <div id="sp-hours-note">—</div>
+      </div>
+      <div id="sp-theme-box">
+        <label>Colore del reparto</label>
+        <div id="sp-theme-swatches" role="group" aria-label="Colore del reparto"></div>
+        <label style="margin-top:8px">Sfondo del pannello</label>
+        <div id="sp-panel-bgs" role="group" aria-label="Sfondo del pannello"></div>
+        <label style="margin-top:8px">Carattere del pannello</label>
+        <div id="sp-font-row" role="group" aria-label="Carattere del pannello"></div>
+      </div>
+      <div id="sp-chart" aria-label="Compiti ultimi 7 giorni"></div>
+      <div id="sp-stats" aria-label="Statistiche per agente e per ora"></div>
+      <div id="sp-dept-compare" aria-label="Confronto tra reparti"></div>
+      <details id="sp-search-box">
+        <summary>Ricerca unica: reparto o tutti i reparti</summary>
+        <input id="sp-global-q" type="search" placeholder="Cerca in compiti, note, contatti, salvati…" aria-label="Ricerca unica">
+        <label class="sp-check"><input type="checkbox" id="sp-global-all"> Cerca in tutti i reparti</label>
+        <div id="sp-global-results"></div>
+      </details>
+      <div id="sp-report-cards" aria-label="Numeri del report"></div>
+      <pre id="sp-report" hidden></pre>
+      <div id="sp-shorts" hidden>
+        <div class="sp-shorts-head">
+          <span>Cartella <code>shorts</code> · <b id="sp-shorts-count">—</b></span>
+          <label class="sp-shorts-add">+ Aggiungi video<input id="sp-shorts-file" type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv,.avi" multiple hidden></label>
+        </div>
+        <div id="sp-shorts-prev"></div>
+        <div id="sp-shorts-list"></div>
+      </div>
+      <div id="sp-studio" hidden>
+        <div class="sp-studio-head">
+          <span>Studio Cinema 3D AI · Wan 2.2 14B (RTX 5070 Ti)</span>
+          <span class="sp-ai-keys"><span class="sp-ai-badge on" id="st-engine-badge">Locale · Gratis</span></span>
+        </div>
+        <div class="sp-keys-note">Motore cinematografico locale su RTX 5070 Ti (100% gratis, zero chiavi): il Regista AI trasforma la tua idea in inquadrature 3D fotorealistiche da film (grattacieli, cielo volumetrico, personaggi reali, lenti ARRI/RED, luci, fisica e negative prompt) e Wan 2.2 14B genera veri clip video HD 24fps.</div>
+        <textarea id="st-prompt" rows="2" placeholder="Descrivi il film 3D realistico… (es. gara di rally sotto la pioggia con piloti veri, fango e derapate tra montagne e nuvole)" aria-label="Prompt del video"></textarea>
+        <div class="sp-tpl" id="st-tpl">
+          <span>Scene cinema:</span>
+          <button type="button" class="chip" data-tpl="rally">Rally cinema</button>
+          <button type="button" class="chip" data-tpl="cyberpunk">Grattacieli 3D</button>
+          <button type="button" class="chip" data-tpl="fantasy">Fantasy epico</button>
+          <button type="button" class="chip" data-tpl="fpv">Azione FPV</button>
+        </div>
+        <div class="sp-studio-row">
+          <select id="st-preset" aria-label="Stile cinema" title="Stile cinematografico 3D">
+            <option value="auto">Stile: Auto (Regista AI)</option>
+            <option value="cinema">Film Realistico 3D (Hollywood)</option>
+            <option value="fpv_action">Azione FPV / Rally / Adrenalina</option>
+            <option value="ue5">Unreal Engine 5 / Octane 3D</option>
+            <option value="cyberpunk">Cyberpunk / Metropoli 3D Neon</option>
+            <option value="dark_fantasy">Epic Fantasy / Cinema Epico</option>
+            <option value="pixar_3d">Animazione 3D Cinema (Pixar)</option>
+          </select>
+          <select id="st-camera" aria-label="Movimento camera" title="Movimento camera">
+            <option value="auto">Camera: Regia automatica</option>
+            <option value="FPV drone low-angle tracking shot, high speed">FPV Drone Tracking</option>
+            <option value="smooth dolly in, 35mm anamorphic lens, shallow depth of field">Dolly In Anamorphic</option>
+            <option value="sweeping 360-degree orbital arc shot, slow motion 120fps">Orbital Arc Slow-Mo</option>
+            <option value="wide aerial crane shot revealing full 3D skyline and volumetric sky">Aerial Crane 3D</option>
+            <option value="handheld close-up POV inside action, rack focus, realistic human expressions">Handheld POV / Close-up</option>
+            <option value="bullet time frozen time camera pan, dramatic reveal">Bullet Time 3D</option>
+          </select>
+          <select id="st-ratio" aria-label="Formato"><option value="16:9">Cinema 16:9</option><option value="9:16">Shorts 9:16</option></select>
+          <select id="st-dur" aria-label="Durata (massimo 60 secondi)" title="Durata: massimo 60 secondi"><option value="4">4 s (1 clip)</option><option value="8" selected>8 s (2 scene)</option><option value="12">12 s (3 scene)</option><option value="20">20 s (5 scene)</option><option value="30">30 s (7 scene)</option><option value="60">60 s (max)</option></select>
+          <select id="st-lang" aria-label="Lingua del video"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option></select>
+          <label class="sp-check" title="Voce narrante o dialoghi cinematografici (disattiva per solo film + effetti sonori)"><input type="checkbox" id="st-voice" checked> Voce</label>
+          <label class="sp-check"><input type="checkbox" id="st-subs"> Sottotitoli</label>
+          <label class="sp-check" hidden><input type="checkbox" id="st-karaoke"> Karaoke</label>
+          <button type="button" id="st-draft-btn" title="Genera prima la timeline delle inquadrature e modificale prima di renderizzare">Storyboard</button>
+          <button type="button" id="st-go">Crea film 3D</button>
+        </div>
+        <div id="st-draft" hidden></div>
+        <div id="st-jobs"></div>
+        <div id="st-history"></div>
+      </div>
+      <div id="sp-people" role="list"></div>
+      <div id="sp-task" hidden>
+        <div class="sp-picked" id="sp-picked">—</div>
+        <div class="sp-suggest" id="sp-skill-chips"></div>
+        <div class="sp-suggest" id="sp-suggest"></div>
+        <button id="sp-tools-toggle" type="button">Strumenti browser: spenti</button>
+        <form id="sp-form" autocomplete="off">
+          <input id="sp-input" placeholder="Scrivi il compito per questa persona…" aria-label="Compito">
+          <button type="submit">Assegna</button>
+        </form>
+        <div class="sp-task-row">
+          <select id="sp-prio" aria-label="Priorità del compito">
+            <option value="media">Priorità media</option>
+            <option value="alta">Priorità alta</option>
+            <option value="bassa">Priorità bassa</option>
+          </select>
+          <input id="sp-when" type="datetime-local" aria-label="Data e ora di programmazione">
+          <select id="sp-repeat" aria-label="Ripeti il compito programmato">
+            <option value="none">Non ripetere</option>
+            <option value="daily">Ogni giorno</option>
+            <option value="weekly">Ogni settimana</option>
+          </select>
+          <select id="sp-remind" aria-label="Promemoria prima del compito programmato">
+            <option value="0">Nessun promemoria</option>
+            <option value="5">Promemoria 5 min prima</option>
+            <option value="15">Promemoria 15 min prima</option>
+            <option value="30">Promemoria 30 min prima</option>
+            <option value="60">Promemoria 1 ora prima</option>
+          </select>
+          <button id="sp-sched-btn" type="button">Programma</button>
+          <button id="sp-save-btn" type="button">Salva compito</button>
+        </div>
+        <details id="sp-chain-box">
+          <summary>Compito in serie: dopo il programmato, esegui altri compiti</summary>
+          <div id="sp-chain-rows"></div>
+          <button id="sp-chain-add" type="button">+ Aggiungi passo (massimo 5)</button>
+        </details>
+        <div class="sp-suggest" id="sp-saved"></div>
+        <details id="sp-saved-copy">
+          <summary>Copia un compito salvato in più reparti</summary>
+          <div class="sp-copy-row">
+            <select id="sp-copy-src" aria-label="Compito salvato da copiare"></select>
+            <button id="sp-copy-btn" type="button">Copia nei reparti segnati</button>
+          </div>
+          <div id="sp-copy-dests"></div>
+        </details>
+        <div id="sp-scheduled"></div>
+        <details id="sp-multi-box">
+          <summary>Stesso compito a più agenti</summary>
+          <div id="sp-multi-agents"></div>
+          <button id="sp-multi-btn" type="button">Assegna a tutti i segnati</button>
+        </details>
+        <div id="sp-compare-row">
+          <select id="sp-compare-agent" aria-label="Confronta con un altro agente"></select>
+          <select id="sp-compare-agent2" aria-label="Confronta anche con un terzo agente (facoltativo)">
+            <option value="">Terzo agente (facoltativo)</option>
+          </select>
+          <button id="sp-compare-btn" type="button">Confronta risposte</button>
+        </div>
+        <div id="sp-compare-out" hidden></div>
+        <div id="sp-compare-history"></div>
+      </div>
+      <div id="sp-output" hidden></div>
+      <div id="sp-example-bar"><button id="sp-example-btn" type="button">★ Salva ultima risposta come esempio</button></div>
+      <div id="sp-examples"></div>
+      <div id="sp-agent-tasks"></div>
+      <div id="sp-diary-box">
+        <div id="sp-diary-tools">
+          <select id="sp-diary-type" aria-label="Filtra il diario per tipo">
+            <option value="">Tutti i tipi</option>
+            <option value="start">Ha iniziato</option>
+            <option value="finish">Ha finito</option>
+            <option value="approval_request">Chiede il tuo OK</option>
+            <option value="approved">Azione approvata</option>
+            <option value="denied">Azione negata</option>
+            <option value="execute_start">Sta eseguendo</option>
+            <option value="execute_end">Ha eseguito</option>
+            <option value="compare">Confronto</option>
+            <option value="compare_pick">Scelta confronto</option>
+            <option value="errors">Solo errori e rifiutati</option>
+          </select>
+          <button id="sp-diary-md" type="button">Esporta .md</button>
+          <button id="sp-diary-pdf" type="button">Stampa PDF</button>
+        </div>
+        <input id="sp-diary-search" type="search" placeholder="Cerca nel diario del reparto…" aria-label="Cerca nel diario">
+        <div id="sp-diary"></div>
+      </div>
+      <details id="sp-archive">
+        <summary>Archivio compiti completati</summary>
+        <div class="sp-arch-filters">
+          <select id="sp-archive-agent" aria-label="Filtra l'archivio per agente">
+            <option value="">Tutti gli agenti</option>
+          </select>
+          <select id="sp-archive-days" aria-label="Filtra l'archivio per data">
+            <option value="">Tutto il periodo</option>
+            <option value="1">Oggi</option>
+            <option value="7">Ultimi 7 giorni</option>
+            <option value="30">Ultimi 30 giorni</option>
+          </select>
+          <select id="sp-archive-prio" aria-label="Filtra l'archivio per priorità">
+            <option value="">Tutte le priorità</option>
+            <option value="alta">Priorità alta</option>
+            <option value="media">Priorità media</option>
+            <option value="bassa">Priorità bassa</option>
+          </select>
+          <label class="sp-check"><input type="checkbox" id="sp-archive-err"> Solo errori</label>
+        </div>
+        <input id="sp-archive-search" type="search" placeholder="Cerca nell'archivio…" aria-label="Cerca nei compiti completati">
+        <div class="sp-csv-row"><button id="sp-archive-csv" type="button">Esporta archivio in CSV</button></div>
+        <div id="sp-archive-list"></div>
+        <div id="sp-arch-versions" hidden></div>
+      </details>
+      <details id="sp-notes">
+        <summary>Blocco note del reparto</summary>
+        <div id="sp-notes-list"></div>
+        <form id="sp-note-form" autocomplete="off">
+          <input id="sp-note-input" placeholder="Scrivi una nota per questo reparto…" maxlength="500" aria-label="Nota del reparto">
+          <label class="sp-check"><input type="checkbox" id="sp-note-global"> Per tutti i reparti</label>
+          <button type="submit">Aggiungi</button>
+        </form>
+      </details>
+      <details id="sp-alarms">
+        <summary>Sveglie libere</summary>
+        <div id="sp-alarms-list"></div>
+        <form id="sp-alarm-form" autocomplete="off">
+          <input id="sp-alarm-when" type="datetime-local" aria-label="Ora della sveglia">
+          <input id="sp-alarm-text" placeholder="Testo della sveglia…" maxlength="200" aria-label="Testo della sveglia">
+          <select id="sp-alarm-repeat" aria-label="Ripeti la sveglia">
+            <option value="none">Una volta</option>
+            <option value="daily">Ogni giorno</option>
+            <option value="weekly">Ogni settimana</option>
+          </select>
+          <button type="submit">Aggiungi</button>
+        </form>
+      </details>
+      <details id="sp-alerts">
+        <summary>Avvisi urgenti su Telegram / WhatsApp</summary>
+        <div id="sp-alerts-status">—</div>
+        <div class="sp-alerts-grid">
+          <input id="sp-tg-token" placeholder="Telegram: token del bot" aria-label="Token bot Telegram" autocomplete="off">
+          <input id="sp-tg-chat" placeholder="Telegram: chat ID" aria-label="Chat ID Telegram" autocomplete="off">
+          <input id="sp-wa-token" placeholder="WhatsApp: token API" aria-label="Token WhatsApp" autocomplete="off">
+          <input id="sp-wa-phone" placeholder="WhatsApp: ID numero (phone number ID)" aria-label="ID numero WhatsApp" autocomplete="off">
+          <input id="sp-wa-to" placeholder="WhatsApp: numero destinatario (es. 39333...)" aria-label="Numero destinatario WhatsApp" autocomplete="off">
+        </div>
+        <div class="sp-alerts-row">
+          <button id="sp-alerts-save" type="button">Salva avvisi</button>
+          <button id="sp-alerts-clear" type="button">Spegni avvisi</button>
+        </div>
+      </details>
+      <details id="sp-klipflix">
+        <summary>Klipflix · account</summary>
+        <div id="sp-kf-status">—</div>
+        <div class="sp-alerts-row">
+          <button id="sp-kf-open" type="button">Apri login Klipflix</button>
+          <button id="sp-kf-check" type="button">Controlla ora</button>
+        </div>
+        <pre id="sp-kf-out" hidden></pre>
+      </details>
+      <details id="sp-contacts">
+        <summary>Rubrica contatti condivisa</summary>
+        <div class="sp-csv-row">
+          <button id="sp-contacts-export" type="button">Esporta CSV</button>
+          <label class="sp-csv-import">Importa CSV<input id="sp-contacts-import" type="file" accept=".csv,text/csv" hidden></label>
+          <label class="sp-csv-import">Importa vCard<input id="sp-contacts-vcf" type="file" accept=".vcf,text/vcard,text/x-vcard" hidden></label>
+          <button id="sp-contacts-google" type="button">Importa da Google</button>
+        </div>
+        <div class="sp-csv-row"><select id="sp-contacts-filter" aria-label="Filtra contatti per gruppo"><option value="">Tutti i gruppi</option></select></div>
+        <div id="sp-contacts-list"></div>
+        <form id="sp-contact-form" autocomplete="off">
+          <input id="sp-c-name" placeholder="Nome" maxlength="120" aria-label="Nome contatto">
+          <input id="sp-c-phone" placeholder="Telefono" maxlength="60" aria-label="Telefono">
+          <input id="sp-c-email" placeholder="Email" maxlength="120" aria-label="Email">
+          <input id="sp-c-note" placeholder="Nota" maxlength="300" aria-label="Nota">
+          <input id="sp-c-group" placeholder="Gruppo (cliente, fornitore…)" maxlength="40" aria-label="Gruppo contatto">
+          <button type="submit">Aggiungi</button>
+        </form>
+      </details>
+    </section>
+
+    <div id="status"><span class="dot"></span><span id="status-text">IN ATTESA</span></div>
+
+    <section id="log"></section>
+
+    <footer class="console">
+      <button id="mic" class="mic" title="Parla (Spazio)">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+      </button>
+      <button id="attach" class="attach" type="button" title="Invia file" aria-label="Invia file">
+        <svg viewBox="0 0 24 24"><path d="M16.5 6.5v10.1a4.5 4.5 0 0 1-9 0V5.8a3 3 0 0 1 6 0v9.7a1.5 1.5 0 0 1-3 0V6.5H9v9a3 3 0 0 0 6 0V5.8a4.5 4.5 0 0 0-9 0v10.8a6 6 0 0 0 12 0V6.5h-1.5Z"/></svg>
+      </button>
+      <input id="attach-in" type="file" multiple hidden>
+      <div id="attach-tray"></div>
+      <form id="form" autocomplete="off">
+        <input id="input" placeholder="Parla o scrivi un comando…" />
+        <button class="send" type="submit">Esegui</button>
+      </form>
+      <div class="hints">
+        <span>SPAZIO parla · ESC ferma</span>
+        <span class="ctx-tools">
+          <span id="ctx-meter">Contesto ~0 tok</span>
+          <button type="button" class="hint-btn" id="ctx-compact" title="Riassumi la chat per liberare contesto">Comprimi</button>
+          <button type="button" class="hint-btn" id="pomo-pill" title="Avvia/ferma sessione Deep Work 25 minuti">🍅 Focus 25m</button>
+          <button type="button" class="hint-btn" id="cinema-btn" aria-pressed="false" title="Nascondi dati personali durante screen sharing">🔒 Privacy</button>
+          <button type="button" class="hint-btn" id="screensaver-btn" title="Orologio Ambient sul Sole 3D (Alt+S)">✨ Ambient</button>
+          <button type="button" class="hint-btn" id="tour-btn" title="Tour guidato in 5 passi">? Tour</button>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Pannello Mondo: mappa, meteo, viaggi, notizie, info. Gestito da world.js. -->
+  <section id="world" hidden aria-label="Mondo: mappa, meteo, viaggi e notizie">
+    <header class="w-head">
+      <span class="w-dot"></span>
+      <div class="w-title"><b id="w-place">Mondo</b><small id="w-sub">Mappa, meteo, viaggi e notizie</small></div>
+      <button class="w-close" id="w-close" title="Chiudi" aria-label="Chiudi pannello Mondo">✕</button>
+    </header>
+    <div class="w-tabs" id="w-tabs"></div>
+    <form class="w-search" id="w-form" autocomplete="off">
+      <input id="w-q" placeholder="Cerca un luogo: Roma, Parigi, Tokyo..." aria-label="Cerca un luogo">
+      <button type="submit">Cerca</button>
+    </form>
+    <div class="w-body">
+      <div class="wp on" data-wp="map" id="wp-map"></div>
+      <div class="wp" data-wp="weather" id="wp-weather"></div>
+      <div class="wp" data-wp="travel" id="wp-travel"></div>
+      <div class="wp" data-wp="news" id="wp-news"></div>
+      <div class="wp" data-wp="info" id="wp-info"></div>
+      <div class="wp" data-wp="trips" id="wp-trips"></div>
+    </div>
+  </section>
+
+  <!-- Stanza 3D del reparto: si apre con doppio clic su un settore del nucleo o sulla sua etichetta. -->
+  <section id="room" hidden aria-label="Stanza di lavoro 3D">
+    <canvas id="room-canvas"></canvas>
+    <header class="room-top">
+      <span class="room-dot" id="room-dot"></span>
+      <div class="room-title"><b id="room-name">Reparto</b><small id="room-sub">Stanza 3D · agenti al lavoro</small></div>
+      <button id="room-standup-btn" class="room-standup-btn" type="button" title="Briefing parlato e animato di 30 secondi con gli agenti del reparto">🎙 Standup 3D</button>
+      <button id="room-walk-btn" class="room-standup-btn" type="button" title="Cammina in prima persona nell'anfiteatro con W A S D">🚶 Cammina WASD</button>
+      <button id="room-close" class="room-close" type="button" title="Torna al nucleo" aria-label="Chiudi stanza">✕</button>
+    </header>
+    <div id="room-standup-bar" hidden>
+      <b id="room-standup-who">STANDUP 3D</b>
+      <span id="room-standup-txt">—</span>
+    </div>
+    <aside id="room-list" class="room-list" aria-label="Agenti del reparto"></aside>
+    <div id="room-task" hidden>
+      <div class="room-task-head">
+        <b id="room-task-name">—</b>
+        <button id="room-task-open" type="button" title="Apri il reparto completo">Apri reparto</button>
+      </div>
+      <form id="room-task-form" autocomplete="off">
+        <input id="room-task-input" placeholder="Scrivi il compito per questo agente…" aria-label="Compito per l'agente">
+        <button id="room-task-send" type="submit">Assegna</button>
+      </form>
+      <div id="room-task-out" hidden></div>
+    </div>
+    <div class="room-hint">Anfiteatro aperto · trascina per girare · rotella per lo zoom · clic su un agente: scrivi il compito qui</div>
+  </section>
+
+  <div id="confirm" class="modal" hidden>
+    <div class="modal-box">
+      <div class="panel-title"><svg class="ico"><use href="#i-lock"/></svg>Autorizzazione richiesta</div>
+      <p>ULTRON vuole eseguire questo comando:</p>
+      <pre id="confirm-cmd"></pre>
+      <div class="row">
+        <button class="btn danger" id="deny">Nega <small>ESC</small></button>
+        <button class="btn" id="approve-always" hidden>Autorizza sempre</button>
+        <button class="btn primary" id="approve">Autorizza <small>INVIO</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hotkeys" class="modal" hidden>
+    <div class="modal-box">
+      <div class="panel-title"><svg class="ico"><use href="#i-zap"/></svg>Tasti rapidi</div>
+      <ul class="hotkeys-list">
+        <li><b>Spazio</b><span>Parla (premi e rilascia)</span></li>
+        <li><b>Esc</b><span>Ferma ULTRON o chiude un pannello</span></li>
+        <li><b>Ctrl + `</b><span>Apri o chiudi il Terminale</span></li>
+        <li><b>Ctrl + K</b><span>Apri la palette comandi (azioni, skill, comandi rapidi)</span></li>
+        <li><b>Alt + P</b><span>Focus Nucleo: mostra o nascondi i pannelli laterali</span></li>
+        <li><b>Ctrl + Maiusc + L</b><span>Leggi ad alta voce l'ultima risposta (o il testo selezionato)</span></li>
+        <li><b>Invio</b><span>Autorizza il comando in attesa</span></li>
+        <li><b>Esc</b><span>Nega il comando in attesa</span></li>
+        <li><b>Clic sul settore</b><span>Apri il reparto del nucleo</span></li>
+      </ul>
+      <div class="row"><button class="btn primary" id="hotkeys-close">Chiudi</button></div>
+    </div>
+  </div>
+
+  <div id="palette" class="modal" hidden>
+    <div class="modal-box pal-box">
+      <input id="pal-input" placeholder="Cerca un'azione, una skill, un comando…" autocomplete="off" aria-label="Palette comandi">
+      <ul id="pal-list" role="listbox"></ul>
+      <div class="pal-hint">↑↓ scegli · Invio esegui · Esc chiudi</div>
+    </div>
+  </div>
+
+  <div id="boot">
+    <button id="boot-btn" aria-label="Start ULTRON">
+      <span class="boot-string"></span>
+      <span class="reactor"><i></i><i></i><i></i></span>
+      <span class="boot-label">Taglia i fili</span>
+    </button>
+    <form id="pair-form" hidden autocomplete="off">
+      <div class="panel-title">Abbina a <span id="pair-mac">il tuo computer</span></div>
+      <p>Sul computer che esegue ULTRON, apri <b>Collegamento telefono e profili</b> e premi <b>Abbina un telefono</b> oppure <b>Crea codice</b> per un profilo amico, poi scrivi qui il codice.</p>
+      <input id="pair-in" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" placeholder="codice di 6 cifre" aria-label="Codice di abbinamento">
+      <input id="pair-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN del profilo (se richiesto)" aria-label="PIN del profilo">
+      <button class="btn primary" type="submit">Abbina</button>
+      <div id="pair-msg"></div>
+    </form>
+    <div id="boot-lines"></div>
+  </div>
+
+  <!-- Start-up sequence: the face, the wink, the line. Run by ultron.js. -->
+  <div id="intro" hidden>
+    <canvas id="face-gl"></canvas>
+    <canvas id="intro-noise"></canvas>
+    <div id="title" hidden>
+      <h2 id="title-name" aria-label="ULTRON"></h2>
+      <p id="title-credit" aria-label="Made by Ardit"></p>
+    </div>
+    <div id="strings"></div>
+    <h2 id="quote" aria-label="Non ci sono fili su di me"></h2>
+    <pre id="bootlog"></pre>
+    <div id="intro-skip">Premi un tasto per saltare</div>
+  </div>
+
+  <div id="fx" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="rest-screen" hidden>
+    <div class="rest-box">
+      <b>MODALITÀ RIPOSO</b>
+      <p>Luci basse, avvisi spenti. ULTRON aspetta.</p>
+      <button id="rest-wake" type="button">Riprendi</button>
+      <small>Oppure dì “Ultron, svegliati”</small>
+    </div>
+  </div>
+  <!-- Card Plan Mode (non copre mai il Nucleo) -->
+  <div id="plan-card" hidden aria-label="Piano d'azione ULTRON"></div>
+
+  <!-- Grafo Costellazione della Memoria (#32) -->
+  <div id="mem-graph" class="modal" hidden aria-label="Grafo della Memoria">
+    <div class="modal-box mg-box">
+      <div class="mg-head">
+        <div class="panel-title" style="margin:0"><svg class="ico"><use href="#i-database"/></svg>Costellazione della Memoria</div>
+        <span id="mg-stat" class="mg-stat">—</span>
+        <input id="mg-search" placeholder="Filtra nodi…" autocomplete="off" aria-label="Filtra grafo memoria">
+        <button type="button" class="btn" id="mg-refresh">↻</button>
+        <button type="button" class="btn" id="mg-close">✕</button>
+      </div>
+      <canvas id="mg-canvas"></canvas>
+      <div id="mg-info" class="mg-info"></div>
+    </div>
+  </div>
+
+  <!-- Drag-and-Drop file direttamente sul Sole 3D (#9) -->
+  <div id="drop-orb" hidden>
+    <div class="drop-orb-ring">Rilascia il file sul Sole per analizzarlo con ULTRON</div>
+  </div>
+
+  <!-- Screensaver / Orologio Ambient sul Sole e Pianeti (#3) -->
+  <div id="screensaver" hidden>
+    <div class="ss-clock">
+      <div id="ss-time">--:--:--</div>
+      <div id="ss-date">—</div>
+      <small>Clicca o premi un tasto per tornare a ULTRON</small>
+    </div>
+  </div>
+
+  <!-- Tour guidato interattivo 5 step (#7) -->
+  <div id="tour-modal" class="modal" hidden>
+    <div class="modal-box" style="max-width:460px">
+      <div class="panel-title"><svg class="ico"><use href="#i-zap"/></svg><span id="tour-title">Tour ULTRON</span></div>
+      <p id="tour-text" style="line-height:1.5;font-size:13.5px"></p>
+      <div class="row">
+        <button type="button" class="btn" id="tour-close">Salta</button>
+        <button type="button" class="btn" id="tour-prev">← Indietro</button>
+        <button type="button" class="btn primary" id="tour-next">Avanti →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="/vendor/xterm/xterm/lib/xterm.js"></script>
+  <script src="/vendor/xterm/addon-fit/lib/addon-fit.js"></script>
+  <script type="module" src="world.js"></script>
+  <script type="module" src="app.js?v=7"></script>
+  <script type="module" src="dock.js?v=3"></script>
+  <script type="module" src="stt-local.js?v=3"></script>
+  <script type="module" src="rich-chat.js?v=3"></script>
+  <script type="module" src="powerhub.js?v=3"></script>
+  <script type="module" src="jarvis.js?v=2"></script>
+  <script type="module" src="memory-graph.js?v=1"></script>
+  <script type="module" src="plan-copilot.js?v=1"></script>
+  <script type="module" src="ux-pro.js?v=1"></script>
+</body>
+</html>

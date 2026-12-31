@@ -1,0 +1,11 @@
+Cartella dei video per YouTube (shorts).
+
+Metti qui i tuoi video (mp4, mov, webm, m4v, mkv).
+Puoi copiarli a mano in questa cartella, oppure aggiungerli dal pannello YouTube:
+clicca il settore YouTube del nucleo e usa "+ Aggiungi video".
+
+Quando dici "carica gli shorts su YouTube", ULTRON prende il primo video
+non ancora usato (in ordine di nome) e lo carica sul tuo canale.
+Dopo il caricamento il video viene segnato come "Usato" e non viene ripreso.
+I video gia usati restano visibili nel pannello YouTube; puoi rimetterli
+disponibili con "Rendi disponibile".
