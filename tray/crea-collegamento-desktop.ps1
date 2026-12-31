@@ -12,8 +12,10 @@ if ($needBuild) {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-& $exe --export-ico $ico
-Start-Sleep -Milliseconds 300
+if (-not (Test-Path $ico)) {
+  & $exe --export-ico $ico
+  Start-Sleep -Milliseconds 300
+}
 
 $desktop = [Environment]::GetFolderPath('Desktop')
 $lnkPath = Join-Path $desktop "ULTRON.lnk"
@@ -22,7 +24,7 @@ $sc = $ws.CreateShortcut($lnkPath)
 $sc.TargetPath = $exe
 $sc.Arguments = "http://127.0.0.1:7777 --root `"$root`""
 $sc.WorkingDirectory = $root
-$sc.IconLocation = $ico
+$sc.IconLocation = "$ico,0"
 $sc.Description = "Avvia ULTRON AI (App Desktop + System Tray)"
 $sc.Save()
 

@@ -15,7 +15,6 @@ control/control
 control/control.exe
 overlay/hotkey.exe
 tray/tray.exe
-tray/ultron.ico
 tts/speak
 tts/venv/
 tts/venv-piper/
